@@ -1,0 +1,29 @@
+{
+  "expectations": [
+    {
+      "text": "uses-ts-sdk",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "conflict-policy-surface",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "checks-both-state",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "uses-explain",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "uses-revise-or-retract",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    }
+  ]
+}

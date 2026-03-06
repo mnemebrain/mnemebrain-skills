@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "ts-conflict-handling",
+  "prompt": "I have a TypeScript app using MnemeBrain and I'm getting beliefs with truth_state 'both'. How do I find and resolve these conflicts programmatically?",
+  "assertions": [
+    {"name": "uses-ts-sdk", "description": "Imports from 'mnemebrain' npm package"},
+    {"name": "conflict-policy-surface", "description": "Uses conflict_policy 'surface' in search to find conflicts"},
+    {"name": "checks-both-state", "description": "Checks for truthState === 'both' or TruthState.BOTH"},
+    {"name": "uses-explain", "description": "Calls client.explain() to get supporting/attacking evidence"},
+    {"name": "uses-revise-or-retract", "description": "Calls client.revise() or client.retract() to resolve conflict"}
+  ]
+}

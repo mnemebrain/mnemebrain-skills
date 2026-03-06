@@ -1,0 +1,26 @@
+{
+  "skill_name": "mnemebrain-integration",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "I'm building a Python agent that needs to remember user preferences from conversations. It should store beliefs when users mention preferences and retrieve them later. Show me how to set this up with MnemeBrain.",
+      "expected_output": "Working Python code using the mnemebrain SDK (Brain or MnemeBrainClient) that stores preference beliefs with evidence and retrieves them via search.",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 1,
+      "prompt": "I have a TypeScript app using MnemeBrain and I'm getting beliefs with truth_state 'both'. How do I find and resolve these conflicts programmatically?",
+      "expected_output": "TypeScript code using the mnemebrain SDK (MnemeBrainClient) that searches with conflict_policy, explains conflicting beliefs, and resolves via revise.",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 2,
+      "prompt": "I need to implement a multi-step reasoning flow where my agent gathers context from MnemeBrain, thinks through a problem step by step, and commits its conclusions back. Can you show me how using Python?",
+      "expected_output": "Python code using WorkingMemoryFrame methods (frame_open, frame_add, frame_scratchpad, frame_context, frame_commit) from the mnemebrain SDK.",
+      "files": [],
+      "assertions": []
+    }
+  ]
+}

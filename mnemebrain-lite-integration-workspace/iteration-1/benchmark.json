@@ -1,0 +1,149 @@
+{
+  "skill_name": "mnemebrain-integration",
+  "iteration": 1,
+  "timestamp": "2026-03-06T20:30:00Z",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "label": "With MnemeBrain Integration Skill"
+    },
+    {
+      "name": "without_skill",
+      "label": "Baseline (No Skill)"
+    }
+  ],
+  "evals": [
+    {
+      "id": 0,
+      "name": "python-agent-preferences",
+      "prompt": "I'm building a Python agent that needs to remember user preferences from conversations. It should store beliefs when users mention preferences and retrieve them later. Show me how to set this up with MnemeBrain.",
+      "results": {
+        "with_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 15397,
+          "duration_seconds": 68.5,
+          "assertions": [
+            {"text": "uses-sdk-import", "passed": true},
+            {"text": "correct-believe-call", "passed": true},
+            {"text": "correct-search-call", "passed": true},
+            {"text": "preference-belief-type", "passed": true},
+            {"text": "evidence-input-used", "passed": true}
+          ]
+        },
+        "without_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 31577,
+          "duration_seconds": 100.2,
+          "assertions": [
+            {"text": "uses-sdk-import", "passed": true},
+            {"text": "correct-believe-call", "passed": true},
+            {"text": "correct-search-call", "passed": true},
+            {"text": "preference-belief-type", "passed": true},
+            {"text": "evidence-input-used", "passed": true}
+          ]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "ts-conflict-handling",
+      "prompt": "I have a TypeScript app using MnemeBrain and I'm getting beliefs with truth_state 'both'. How do I find and resolve these conflicts programmatically?",
+      "results": {
+        "with_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 21300,
+          "duration_seconds": 83.5,
+          "assertions": [
+            {"text": "uses-ts-sdk", "passed": true},
+            {"text": "conflict-policy-surface", "passed": true},
+            {"text": "checks-both-state", "passed": true},
+            {"text": "uses-explain", "passed": true},
+            {"text": "uses-revise-or-retract", "passed": true}
+          ]
+        },
+        "without_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 32171,
+          "duration_seconds": 99.6,
+          "assertions": [
+            {"text": "uses-ts-sdk", "passed": true},
+            {"text": "conflict-policy-surface", "passed": true},
+            {"text": "checks-both-state", "passed": true},
+            {"text": "uses-explain", "passed": true},
+            {"text": "uses-revise-or-retract", "passed": true}
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "working-memory-reasoning",
+      "prompt": "I need to implement a multi-step reasoning flow where my agent gathers context from MnemeBrain, thinks through a problem step by step, and commits its conclusions back. Can you show me how using Python?",
+      "results": {
+        "with_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 16511,
+          "duration_seconds": 84.1,
+          "assertions": [
+            {"text": "uses-sdk-import", "passed": true},
+            {"text": "frame-open", "passed": true},
+            {"text": "frame-scratchpad", "passed": true},
+            {"text": "frame-context", "passed": true},
+            {"text": "frame-commit", "passed": true}
+          ]
+        },
+        "without_skill": {
+          "pass_rate": 1.0,
+          "passed": 5,
+          "total": 5,
+          "tokens": 37743,
+          "duration_seconds": 471.8,
+          "assertions": [
+            {"text": "uses-sdk-import", "passed": true},
+            {"text": "frame-open", "passed": true},
+            {"text": "frame-scratchpad", "passed": true},
+            {"text": "frame-context", "passed": true},
+            {"text": "frame-commit", "passed": true}
+          ]
+        }
+      }
+    }
+  ],
+  "summary": {
+    "with_skill": {
+      "overall_pass_rate": 1.0,
+      "mean_tokens": 17736,
+      "mean_duration_seconds": 78.7,
+      "total_tokens": 53208
+    },
+    "without_skill": {
+      "overall_pass_rate": 1.0,
+      "mean_tokens": 33830,
+      "mean_duration_seconds": 223.9,
+      "total_tokens": 101491
+    },
+    "delta": {
+      "pass_rate_diff": 0.0,
+      "token_reduction_pct": 47.6,
+      "duration_reduction_pct": 64.8
+    },
+    "analyst_observations": [
+      "All assertions pass for both configurations. The skill does not improve correctness because the without-skill agents can explore the SDK source code in the repo.",
+      "The skill's primary value is efficiency: 47.6% fewer tokens and 64.8% less time on average.",
+      "The largest efficiency gain is on the WorkingMemoryFrame eval (eval 2): 56% token reduction and 82% time reduction. The frame API is spread across multiple files, so without the skill the agent spends significant time exploring client.py, models.py, and routes.py.",
+      "Without-skill agents used 2x more tool calls on average (13-16 vs 5-8) due to codebase exploration.",
+      "Qualitatively, with-skill responses are more focused and concise. Without-skill responses tend to be longer but equally correct.",
+      "In a project without the SDK source code available locally (i.e., a user's own project importing mnemebrain as a dependency), the without-skill agent would likely produce incorrect API calls, making the skill's value much higher for correctness."
+    ]
+  }
+}

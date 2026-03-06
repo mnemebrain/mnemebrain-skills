@@ -1,0 +1,29 @@
+{
+  "expectations": [
+    {
+      "text": "uses-sdk-import",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "frame-open",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "frame-scratchpad",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "frame-context",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "frame-commit",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    }
+  ]
+}

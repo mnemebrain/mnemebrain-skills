@@ -1,0 +1,12 @@
+{
+  "eval_id": 2,
+  "eval_name": "working-memory-reasoning",
+  "prompt": "I need to implement a multi-step reasoning flow where my agent gathers context from MnemeBrain, thinks through a problem step by step, and commits its conclusions back. Can you show me how using Python?",
+  "assertions": [
+    {"name": "uses-sdk-import", "description": "Imports from mnemebrain package"},
+    {"name": "frame-open", "description": "Calls client.frame_open() with a query"},
+    {"name": "frame-scratchpad", "description": "Uses client.frame_scratchpad() for intermediate reasoning"},
+    {"name": "frame-context", "description": "Calls client.frame_context() to get full context"},
+    {"name": "frame-commit", "description": "Calls client.frame_commit() with new_beliefs or revisions"}
+  ]
+}

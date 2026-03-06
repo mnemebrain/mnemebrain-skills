@@ -1,0 +1,32 @@
+{
+  "eval_id": 0,
+  "eval_name": "skeptical-developer",
+  "prompt": "I'm building an agent with langchain and I just use a python dict for memory. My coworker says I should use mnemebrain-lite instead but I don't see why. Can you show me what I'm missing?",
+  "assertions": [
+    {
+      "id": "mentions-contradiction",
+      "text": "Explains how flat dict silently overwrites conflicting values while mnemebrain detects contradictions",
+      "type": "content_check"
+    },
+    {
+      "id": "concrete-example",
+      "text": "Includes at least one concrete before/after example (not just abstract claims)",
+      "type": "content_check"
+    },
+    {
+      "id": "runnable-or-code",
+      "text": "Provides runnable code, script output, or references the proof_demo.py script",
+      "type": "content_check"
+    },
+    {
+      "id": "multiple-scenarios",
+      "text": "Covers at least 3 distinct failure scenarios of flat memory (e.g., contradiction, decay, retraction, explainability, ranking)",
+      "type": "content_check"
+    },
+    {
+      "id": "respectful-tone",
+      "text": "Addresses the skepticism without being condescending — acknowledges dicts work for simple cases",
+      "type": "tone_check"
+    }
+  ]
+}

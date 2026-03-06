@@ -1,0 +1,27 @@
+{
+  "eval_id": 2,
+  "eval_name": "contradiction-fix",
+  "prompt": "Our agent keeps giving contradictory answers because the memory just overwrites old values. Like a user says they're vegetarian and then mentions eating steak and the agent just forgets the vegetarian part. How would mnemebrain-lite fix this?",
+  "assertions": [
+    {
+      "id": "belnap-both",
+      "text": "Explains the BOTH truth state from Belnap's four-valued logic as the mechanism for contradiction detection",
+      "type": "content_check"
+    },
+    {
+      "id": "vegetarian-example",
+      "text": "Uses the exact vegetarian/steak scenario from the user's question in the demonstration",
+      "type": "content_check"
+    },
+    {
+      "id": "actionable-solution",
+      "text": "Shows how to surface the conflict to the user or resolve it (not just detect it)",
+      "type": "content_check"
+    },
+    {
+      "id": "code-or-api",
+      "text": "Includes code showing the believe() call with supporting and attacking evidence, or references the proof script",
+      "type": "content_check"
+    }
+  ]
+}

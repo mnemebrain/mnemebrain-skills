@@ -1,0 +1,23 @@
+{
+  "skill_name": "mnemebrain-proof",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "I'm building an agent with langchain and I just use a python dict for memory. My coworker says I should use mnemebrain-lite instead but I don't see why. Can you show me what I'm missing?",
+      "expected_output": "A clear comparison showing specific scenarios where dict memory fails and mnemebrain-lite handles correctly, ideally with runnable code or script output",
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "We have a demo next week for investors. I need to show why MnemeBrain's belief memory is better than what other agent frameworks do. Can you help me put together a compelling proof?",
+      "expected_output": "A polished, audience-appropriate demonstration with talking points, runnable proof, and clear before/after comparisons suitable for a non-technical audience",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Our agent keeps giving contradictory answers because the memory just overwrites old values. Like a user says they're vegetarian and then mentions eating steak and the agent just forgets the vegetarian part. How would mnemebrain-lite fix this?",
+      "expected_output": "Specific explanation of how Belnap BOTH state detects contradictions, with concrete example showing the contradiction detection in action, plus how to surface it to users",
+      "files": []
+    }
+  ]
+}

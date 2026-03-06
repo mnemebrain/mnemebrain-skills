@@ -1,0 +1,29 @@
+{
+  "expectations": [
+    {
+      "text": "uses-sdk-import",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "correct-believe-call",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "correct-search-call",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "preference-belief-type",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    },
+    {
+      "text": "evidence-input-used",
+      "passed": true,
+      "evidence": "Pattern found in response"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "eval_id": 0,
+  "eval_name": "python-agent-preferences",
+  "prompt": "I'm building a Python agent that needs to remember user preferences from conversations. It should store beliefs when users mention preferences and retrieve them later. Show me how to set this up with MnemeBrain.",
+  "assertions": [
+    {"name": "uses-sdk-import", "description": "Imports from mnemebrain package (not raw httpx/requests/curl)"},
+    {"name": "correct-believe-call", "description": "Uses client.believe() or brain.believe() with correct signature"},
+    {"name": "correct-search-call", "description": "Uses client.search() or brain.ask() for retrieval"},
+    {"name": "preference-belief-type", "description": "Sets belief_type='preference' (not default 'inference')"},
+    {"name": "evidence-input-used", "description": "Creates EvidenceInput objects with polarity/weight/reliability"}
+  ]
+}
