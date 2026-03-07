@@ -1,0 +1,91 @@
+{
+  "skill_name": "mnemebrain-proof",
+  "iteration": 3,
+  "configurations": [
+    {
+      "name": "with_skill",
+      "evals": [
+        {
+          "eval_id": 0,
+          "eval_name": "skeptical-developer",
+          "assertions_passed": 7,
+          "assertions_total": 7,
+          "pass_rate": 1.0,
+          "total_tokens": 23392,
+          "duration_seconds": 134.6
+        },
+        {
+          "eval_id": 1,
+          "eval_name": "investor-demo",
+          "assertions_passed": 7,
+          "assertions_total": 7,
+          "pass_rate": 1.0,
+          "total_tokens": 17760,
+          "duration_seconds": 121.3
+        },
+        {
+          "eval_id": 2,
+          "eval_name": "contradiction-fix",
+          "assertions_passed": 5,
+          "assertions_total": 5,
+          "pass_rate": 1.0,
+          "total_tokens": 29841,
+          "duration_seconds": 139.4
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 1.0,
+        "stddev_pass_rate": 0.0,
+        "mean_tokens": 23664,
+        "stddev_tokens": 4942,
+        "mean_duration_seconds": 131.8,
+        "stddev_duration_seconds": 7.7
+      }
+    },
+    {
+      "name": "without_skill",
+      "evals": [
+        {
+          "eval_id": 0,
+          "eval_name": "skeptical-developer",
+          "assertions_passed": 6,
+          "assertions_total": 7,
+          "pass_rate": 0.857,
+          "total_tokens": 52190,
+          "duration_seconds": 146.3
+        },
+        {
+          "eval_id": 1,
+          "eval_name": "investor-demo",
+          "assertions_passed": 5,
+          "assertions_total": 7,
+          "pass_rate": 0.714,
+          "total_tokens": 42430,
+          "duration_seconds": 127.5
+        },
+        {
+          "eval_id": 2,
+          "eval_name": "contradiction-fix",
+          "assertions_passed": 4,
+          "assertions_total": 5,
+          "pass_rate": 0.8,
+          "total_tokens": 43020,
+          "duration_seconds": 89.8
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 0.790,
+        "stddev_pass_rate": 0.065,
+        "mean_tokens": 45880,
+        "stddev_tokens": 4379,
+        "mean_duration_seconds": 121.2,
+        "stddev_duration_seconds": 23.5
+      }
+    }
+  ],
+  "delta": {
+    "pass_rate": "+21.0pp",
+    "tokens": "-48.4%",
+    "duration": "+8.7%"
+  }
+}

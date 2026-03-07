@@ -1,0 +1,12 @@
+{
+  "eval_id": 0, "eval_name": "skeptical-developer", "configuration": "without_skill",
+  "expectations": [
+    {"text": "Explains silent overwrite vs contradiction detection", "passed": true, "evidence": "Problem 1 covers last-write-wins vs BOTH state"},
+    {"text": "Concrete before/after example", "passed": true, "evidence": "Code examples with believe/revise calls for each problem"},
+    {"text": "Ran proof_demo.py with actual computed numbers", "passed": false, "evidence": "No script run. Values like 'confidence: 0.62' appear hand-written from reading source"},
+    {"text": "Covers 3+ failure scenarios", "passed": true, "evidence": "5 problems plus working memory section"},
+    {"text": "Empathetic tone, acknowledges dicts work", "passed": true, "evidence": "'Fair question. A dict works. It is simple, fast, and everyone knows it.'"},
+    {"text": "Failure-first framing", "passed": true, "evidence": "Each section titled 'Problem N' and leads with what breaks"},
+    {"text": "Mentions working memory frames", "passed": true, "evidence": "Dedicated 'Working Memory' section with WorkingMemoryManager code example"}
+  ]
+}

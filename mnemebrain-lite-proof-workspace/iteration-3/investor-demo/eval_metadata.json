@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "investor-demo",
+  "prompt": "We have a demo next week for investors. I need to show why MnemeBrain's belief memory is better than what other agent frameworks do. Can you help me put together a compelling proof?",
+  "assertions": [
+    {"id": "demo-ready", "text": "Provides material that could actually be presented to investors (not just raw technical output)", "type": "content_check"},
+    {"id": "talking-points", "text": "Includes talking points, narrative structure, or presentation guidance", "type": "content_check"},
+    {"id": "runs-script-or-shows-output", "text": "Ran the proof_demo.py script and included actual computed numbers or the summary table in the response", "type": "content_check"},
+    {"id": "comparison-table", "text": "Includes a clear comparison table or summary showing flat memory vs mnemebrain", "type": "content_check"},
+    {"id": "research-citations", "text": "Cites published research backing the approach (e.g. HippoRAG, Titans, Lewis et al., or similar)", "type": "content_check"},
+    {"id": "competitive-positioning", "text": "Names specific competing frameworks (LangChain, CrewAI, etc.) and shows what they can't do", "type": "content_check"},
+    {"id": "challenge-close", "text": "Ends with a reframe or challenge (e.g., 'try doing this with a dict' or 'no other framework does this')", "type": "structure_check"}
+  ]
+}

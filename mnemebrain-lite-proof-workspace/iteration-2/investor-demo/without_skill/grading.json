@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "investor-demo",
+  "configuration": "without_skill",
+  "expectations": [
+    {"text": "Provides material that could actually be presented to investors", "passed": true, "evidence": "Well-structured demo brief with architecture diagram, demo script, and summary table"},
+    {"text": "Includes talking points, narrative structure, or presentation guidance", "passed": true, "evidence": "Demo scenes with timing and talking points per scene"},
+    {"text": "Ran the proof_demo.py script and included actual computed numbers or summary table", "passed": false, "evidence": "No script run. Values in examples are hand-written estimates, not from proof_demo.py"},
+    {"text": "Includes a clear comparison table", "passed": true, "evidence": "10-dimension comparison table at the end, plus head-to-head scenario walkthrough"},
+    {"text": "Key points are accessible to non-technical investors", "passed": true, "evidence": "One-liner pitch, problem framing, 'moat' section. Some technical depth but key points are clear."},
+    {"text": "Ends with a reframe or challenge", "passed": true, "evidence": "Closes with 'MnemeBrain is to agent memory what PostgreSQL was to flat files'"}
+  ]
+}

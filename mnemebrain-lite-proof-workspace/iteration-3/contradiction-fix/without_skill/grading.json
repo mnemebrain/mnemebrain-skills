@@ -1,0 +1,10 @@
+{
+  "eval_id": 2, "eval_name": "contradiction-fix", "configuration": "without_skill",
+  "expectations": [
+    {"text": "Explains BOTH truth state (Belnap)", "passed": true, "evidence": "Full explanation of TruthState.BOTH with 4-state table and compute_truth_state code"},
+    {"text": "Uses vegetarian/steak scenario", "passed": true, "evidence": "Built around the user's exact scenario with code walkthrough"},
+    {"text": "Shows how to surface/resolve conflict", "passed": true, "evidence": "ConflictPolicy explained (SURFACE/CONSERVATIVE), time decay resolution, retraction"},
+    {"text": "Code or script output", "passed": true, "evidence": "Code showing believe() and revise() with polarity-tagged evidence"},
+    {"text": "Actual computed values", "passed": false, "evidence": "Values like 'confidence = 0.87', 'confidence: 0.48' appear estimated, not from script run"}
+  ]
+}

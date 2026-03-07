@@ -1,0 +1,13 @@
+{
+  "eval_id": 0,
+  "eval_name": "skeptical-developer",
+  "configuration": "with_skill",
+  "expectations": [
+    {"text": "Explains how flat dict silently overwrites conflicting values while mnemebrain detects contradictions", "passed": true, "evidence": "Scenario 1 shows memory['diet'] = 'eats meat' vs truth_state=both with conflict=True"},
+    {"text": "Includes at least one concrete before/after example", "passed": true, "evidence": "All 5 scenarios have concrete code+numbers before/after"},
+    {"text": "Ran the proof_demo.py script and included actual computed numbers", "passed": true, "evidence": "Script output included: confidence=0.520, 9.9% decay, 0.831 vs 0.319 confidence ranking"},
+    {"text": "Covers at least 3 distinct failure scenarios", "passed": true, "evidence": "All 5 covered: contradiction, retraction, decay, explainability, ranking"},
+    {"text": "Addresses skepticism without being condescending — acknowledges dicts work for simple cases", "passed": true, "evidence": "Opens with 'You're using a Python dict. It works. Until it doesn't.'"},
+    {"text": "Leads with what breaks (failure stories) rather than listing features", "passed": true, "evidence": "Every section starts with the dict failure, then shows the fix. Title: 'Why Your Dict Will Betray You'"}
+  ]
+}

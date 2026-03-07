@@ -1,0 +1,13 @@
+{
+  "eval_id": 0,
+  "eval_name": "skeptical-developer",
+  "configuration": "without_skill",
+  "expectations": [
+    {"text": "Explains how flat dict silently overwrites conflicting values while mnemebrain detects contradictions", "passed": true, "evidence": "Section 1 covers silent overwrite vs Belnap BOTH state"},
+    {"text": "Includes at least one concrete before/after example", "passed": true, "evidence": "Multiple code examples with before/after for each scenario"},
+    {"text": "Ran the proof_demo.py script and included actual computed numbers", "passed": false, "evidence": "No script was run. Code examples use hand-written values, not computed output."},
+    {"text": "Covers at least 3 distinct failure scenarios", "passed": true, "evidence": "5 scenarios: contradiction, provenance, decay, dedup, retraction + working memory"},
+    {"text": "Addresses skepticism without being condescending — acknowledges dicts work for simple cases", "passed": true, "evidence": "Opens with 'Fair question. A Python dict works.' and closes with 'keep the dict' conditional"},
+    {"text": "Leads with what breaks (failure stories) rather than listing features", "passed": false, "evidence": "Structure is mixed — starts with dict approach but sections feel more like feature introductions than failure stories"}
+  ]
+}

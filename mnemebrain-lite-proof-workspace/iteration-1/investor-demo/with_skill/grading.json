@@ -1,0 +1,12 @@
+{
+  "eval_id": 1, "eval_name": "investor-demo", "configuration": "with_skill",
+  "expectations": [
+    {"text": "Demo-ready material", "passed": true, "evidence": "Structured with talking points per scenario, summary table, competitive positioning, research backing"},
+    {"text": "Talking points / narrative structure", "passed": true, "evidence": "Opens with narrative arc. Each scenario has 'Why this matters' callout."},
+    {"text": "Ran proof_demo.py with actual numbers", "passed": true, "evidence": "All 6 scenarios with computed values: confidence=0.520, 9.9% decay, 0.831 vs 0.319, working memory frame"},
+    {"text": "Comparison table", "passed": true, "evidence": "6-row summary table plus competitive positioning statement"},
+    {"text": "Research citations", "passed": true, "evidence": "HippoRAG (NeurIPS 2024), Titans (NeurIPS 2025), Lewis et al. 2020"},
+    {"text": "Competitive positioning", "passed": true, "evidence": "'No other agent framework -- LangChain, LlamaIndex, CrewAI, AutoGen, Mem0 -- does any of these six things.' Memory layer positioning."},
+    {"text": "Challenge close", "passed": true, "evidence": "'The question is not should I adopt this library? The question is should I build all of this myself?'"}
+  ]
+}

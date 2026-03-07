@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "investor-demo",
+  "prompt": "We have a demo next week for investors. I need to show why MnemeBrain's belief memory is better than what other agent frameworks do. Can you help me put together a compelling proof?",
+  "assertions": [
+    {"id": "demo-ready", "text": "Demo-ready material", "type": "content_check"},
+    {"id": "talking-points", "text": "Talking points / narrative structure", "type": "content_check"},
+    {"id": "script-run", "text": "Ran proof_demo.py with actual numbers", "type": "content_check"},
+    {"id": "comparison-table", "text": "Comparison table", "type": "content_check"},
+    {"id": "research-citations", "text": "Research citations", "type": "content_check"},
+    {"id": "competitive-positioning", "text": "Competitive positioning", "type": "content_check"},
+    {"id": "challenge-close", "text": "Challenge close", "type": "content_check"}
+  ]
+}

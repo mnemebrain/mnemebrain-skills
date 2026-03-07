@@ -1,0 +1,12 @@
+{
+  "eval_id": 1, "eval_name": "investor-demo", "configuration": "without_skill",
+  "expectations": [
+    {"text": "Demo-ready material", "passed": true, "evidence": "Full investor brief with architecture, scenario walkthrough, market positioning"},
+    {"text": "Talking points / narrative structure", "passed": true, "evidence": "4-round scenario walkthrough. Key Technical Differentiators summary."},
+    {"text": "Ran proof_demo.py with actual numbers", "passed": false, "evidence": "No script run. Values like 'confidence: 0.55' are hand-written estimates from reading source"},
+    {"text": "Comparison table", "passed": true, "evidence": "9-column head-to-head table: LangChain vs MemGPT/Letta vs Vector DB vs MnemeBrain"},
+    {"text": "Research citations", "passed": false, "evidence": "No research citations (HippoRAG, Titans, Lewis et al. not mentioned)"},
+    {"text": "Competitive positioning", "passed": true, "evidence": "Head-to-head table against LangChain, MemGPT/Letta, Vector DBs. Market opportunity section."},
+    {"text": "Challenge close", "passed": false, "evidence": "Ends with 'The agent frameworks will either build this themselves... or they will integrate MnemeBrain.' -- declarative, not a challenge reframe"}
+  ]
+}

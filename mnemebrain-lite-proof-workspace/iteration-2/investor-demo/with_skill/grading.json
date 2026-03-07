@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "investor-demo",
+  "configuration": "with_skill",
+  "expectations": [
+    {"text": "Provides material that could actually be presented to investors", "passed": true, "evidence": "Structured as a demo brief with narrative arc, per-scenario talking points, and summary slide table"},
+    {"text": "Includes talking points, narrative structure, or presentation guidance", "passed": true, "evidence": "Each section has explicit 'Talking point:' callouts. Opens with narrative arc instruction."},
+    {"text": "Ran the proof_demo.py script and included actual computed numbers or summary table", "passed": true, "evidence": "Full script output included as 'Demo Script Output (Full)' section with all computed values"},
+    {"text": "Includes a clear comparison table", "passed": true, "evidence": "Summary table with 5 rows: 'Put This on a Slide'"},
+    {"text": "Key points are accessible to non-technical investors", "passed": true, "evidence": "Failure stories are relatable (vegetarian contradiction, cancelled meeting). Jargon is minimal."},
+    {"text": "Ends with a reframe or challenge", "passed": true, "evidence": "Closes with 'the question for investors is not should we adopt... it is should every team build all of this themselves?'"}
+  ]
+}

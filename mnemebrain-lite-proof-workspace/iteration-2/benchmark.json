@@ -1,0 +1,35 @@
+{
+  "skill_name": "mnemebrain-proof",
+  "iteration": 2,
+  "configurations": {
+    "with_skill": {
+      "pass_rate": 1.0,
+      "passed": 17,
+      "total": 17,
+      "mean_tokens": 21853,
+      "mean_duration_seconds": 94.9,
+      "evals": {
+        "skeptical-developer": {"pass_rate": 1.0, "passed": 6, "total": 6, "tokens": 15629, "duration_seconds": 75.6},
+        "investor-demo": {"pass_rate": 1.0, "passed": 6, "total": 6, "tokens": 16845, "duration_seconds": 98.4},
+        "contradiction-fix": {"pass_rate": 1.0, "passed": 5, "total": 5, "tokens": 33086, "duration_seconds": 110.6}
+      }
+    },
+    "without_skill": {
+      "pass_rate": 0.765,
+      "passed": 13,
+      "total": 17,
+      "mean_tokens": 35939,
+      "mean_duration_seconds": 96.6,
+      "evals": {
+        "skeptical-developer": {"pass_rate": 0.667, "passed": 4, "total": 6, "tokens": 34459, "duration_seconds": 85.6},
+        "investor-demo": {"pass_rate": 0.833, "passed": 5, "total": 6, "tokens": 44342, "duration_seconds": 131.4},
+        "contradiction-fix": {"pass_rate": 0.8, "passed": 4, "total": 5, "tokens": 29016, "duration_seconds": 72.7}
+      }
+    }
+  },
+  "delta": {
+    "pass_rate": "+23.5%",
+    "tokens": "-39.2% fewer tokens",
+    "duration": "comparable"
+  }
+}

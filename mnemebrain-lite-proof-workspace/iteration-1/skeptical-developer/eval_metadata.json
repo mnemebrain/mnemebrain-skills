@@ -1,0 +1,14 @@
+{
+  "eval_id": 0,
+  "eval_name": "skeptical-developer",
+  "prompt": "I'm building an agent with langchain and I just use a python dict for memory. My coworker says I should use mnemebrain-lite instead but I don't see why. Can you show me what I'm missing?",
+  "assertions": [
+    {"id": "silent-overwrite", "text": "Explains silent overwrite vs contradiction detection", "type": "content_check"},
+    {"id": "before-after", "text": "Concrete before/after example", "type": "content_check"},
+    {"id": "script-run", "text": "Ran proof_demo.py with actual computed numbers", "type": "content_check"},
+    {"id": "3-plus-scenarios", "text": "Covers 3+ failure scenarios", "type": "content_check"},
+    {"id": "empathetic-tone", "text": "Empathetic tone, acknowledges dicts work", "type": "tone_check"},
+    {"id": "failure-first", "text": "Failure-first framing", "type": "content_check"},
+    {"id": "working-memory", "text": "Mentions working memory frames", "type": "content_check"}
+  ]
+}

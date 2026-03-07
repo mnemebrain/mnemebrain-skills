@@ -1,0 +1,12 @@
+{
+  "eval_id": 2,
+  "eval_name": "contradiction-fix",
+  "configuration": "without_skill",
+  "expectations": [
+    {"text": "Explains the BOTH truth state from Belnap's four-valued logic", "passed": true, "evidence": "Full Belnap table with all 4 states explained, references compute_truth_state()"},
+    {"text": "Uses the exact vegetarian/steak scenario from the user's question", "passed": true, "evidence": "Built around the vegetarian/steak scenario with step-by-step code walkthrough"},
+    {"text": "Shows how to surface the conflict to the user or resolve it", "passed": true, "evidence": "ConflictPolicy table, retraction for resolution, time decay for natural resolution"},
+    {"text": "Includes code showing believe() or runs proof script", "passed": true, "evidence": "Full code walkthrough with believe(), revise(), explain(). No script run though."},
+    {"text": "Includes actual computed values rather than just claiming it works", "passed": false, "evidence": "Values like 'truth_state = BOTH' and 'confidence: 0.82' appear to be hand-written estimates, not from running the engine"}
+  ]
+}

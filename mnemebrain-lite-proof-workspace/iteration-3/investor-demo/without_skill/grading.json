@@ -1,0 +1,12 @@
+{
+  "eval_id": 1, "eval_name": "investor-demo", "configuration": "without_skill",
+  "expectations": [
+    {"text": "Demo-ready material", "passed": true, "evidence": "Full investor brief with architecture, demo script, live walkthrough, moat analysis"},
+    {"text": "Talking points / narrative structure", "passed": true, "evidence": "4-step demo walkthrough with timing. 'Why This Matters for Investors' section."},
+    {"text": "Ran proof_demo.py with actual numbers", "passed": false, "evidence": "No script run. Values like 'confidence = 0.73' are hand-written estimates"},
+    {"text": "Comparison table", "passed": true, "evidence": "11-dimension comparison table: LangChain/LlamaIndex vs CrewAI/AutoGen vs MnemeBrain"},
+    {"text": "Research citations", "passed": true, "evidence": "HippoRAG NeurIPS 2024, Titans NeurIPS 2025, Lewis et al. 2020 RAG"},
+    {"text": "Competitive positioning", "passed": true, "evidence": "Head-to-head table, explicit 'No other agent framework has this'"},
+    {"text": "Challenge close", "passed": false, "evidence": "Ends with 'This is not an incremental improvement. It is a category shift' -- strong but not a reframe/challenge"}
+  ]
+}

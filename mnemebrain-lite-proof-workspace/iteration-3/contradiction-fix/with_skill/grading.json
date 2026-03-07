@@ -1,0 +1,10 @@
+{
+  "eval_id": 2, "eval_name": "contradiction-fix", "configuration": "with_skill",
+  "expectations": [
+    {"text": "Explains BOTH truth state (Belnap)", "passed": true, "evidence": "Full Belnap explanation with 4 states and thresholds. Shows compute_truth_state code."},
+    {"text": "Uses vegetarian/steak scenario", "passed": true, "evidence": "Entire response built around the user's exact vegetarian/steak example"},
+    {"text": "Shows how to surface/resolve conflict", "passed": true, "evidence": "Shows result.conflict check with clarification prompt. ConflictPolicy mentioned. explain() output shown."},
+    {"text": "Code or script output", "passed": true, "evidence": "Both: script output (truth_state=both, confidence=0.520) AND full code example with believe() calls"},
+    {"text": "Actual computed values", "passed": true, "evidence": "Script output: confidence=0.520, effective_weight=0.720, 0.420. All from proof_demo.py."}
+  ]
+}

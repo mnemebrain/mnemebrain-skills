@@ -1,0 +1,12 @@
+{
+  "eval_id": 0, "eval_name": "skeptical-developer", "configuration": "with_skill",
+  "expectations": [
+    {"text": "Explains silent overwrite vs contradiction detection", "passed": true, "evidence": "Scenario 1 shows dict overwrite vs truth_state=both"},
+    {"text": "Concrete before/after example", "passed": true, "evidence": "All 6 scenarios have code+numbers"},
+    {"text": "Ran proof_demo.py with actual computed numbers", "passed": true, "evidence": "Numbers match script output: 0.520, 9.9%, 0.831 vs 0.319, working memory frame"},
+    {"text": "Covers 3+ failure scenarios", "passed": true, "evidence": "All 6 covered including working memory"},
+    {"text": "Empathetic tone, acknowledges dicts work", "passed": true, "evidence": "Opens with 'A dict works -- until it doesn't. For a simple chatbot... memory = {} is fine.'"},
+    {"text": "Failure-first framing", "passed": true, "evidence": "Every section leads with dict failure code, then proof"},
+    {"text": "Mentions working memory frames", "passed": true, "evidence": "Scenario 6 covers WorkingMemoryFrame with full frame output"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "eval_id": 0, "eval_name": "skeptical-developer", "configuration": "with_skill",
+  "expectations": [
+    {"text": "Explains silent overwrite vs contradiction detection", "passed": true, "evidence": "Scenario 1 shows dict overwrite vs truth_state=both, confidence=0.520"},
+    {"text": "Concrete before/after example", "passed": true, "evidence": "All 6 scenarios have dict code then mnemebrain computed output"},
+    {"text": "Ran proof_demo.py with actual computed numbers", "passed": true, "evidence": "Numbers match script: confidence=0.520, 9.9% decay, 0.831 vs 0.319, working memory frame"},
+    {"text": "Covers 3+ failure scenarios", "passed": true, "evidence": "6 scenarios covered including working memory"},
+    {"text": "Empathetic tone, acknowledges dicts work", "passed": true, "evidence": "Opens with 'Fair question -- a dict works, until it doesn't. For a single-turn agent with simple state, memory = {} is fine.'"},
+    {"text": "Failure-first framing", "passed": true, "evidence": "Every section leads with dict failure code, then proof numbers"},
+    {"text": "Mentions working memory frames", "passed": true, "evidence": "Scenario 6 covers WorkingMemoryFrame with TTL, conflicts, scratchpad, commit/abandon"}
+  ]
+}
