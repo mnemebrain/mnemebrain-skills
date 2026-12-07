@@ -39,7 +39,17 @@ class PilotStore:
                 # pre-write collision check becomes meaningless: never run degraded.
                 raise RuntimeError("no embedder: install mnemebrain-lite[embeddings]") from exc
             embedder = SentenceTransformerProvider()
+        self.embedder = embedder
         self.memory = BeliefMemory(db_path, embedder, max_db_size=max_db_size)
+
+    def close(self) -> None:
+        self.memory.close()
+
+    def __enter__(self) -> PilotStore:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
 
     # --- lookups -------------------------------------------------------------
 
