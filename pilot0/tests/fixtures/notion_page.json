@@ -1,0 +1,227 @@
+{
+ "object": "page",
+ "id": "page-0001",
+ "properties": {
+  "Intake ID": {
+   "type": "title",
+   "title": [
+    {
+     "type": "text",
+     "plain_text": "pilot0-003-row-007",
+     "text": {
+      "content": "pilot0-003-row-007"
+     }
+    }
+   ]
+  },
+  "Claim key": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "veyract.memory.access.mediated",
+     "text": {
+      "content": "veyract.memory.access.mediated"
+     }
+    }
+   ]
+  },
+  "NEW key": {
+   "type": "checkbox",
+   "checkbox": true
+  },
+  "Canonical claim": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "Veyract mediates all agent access to memory.",
+     "text": {
+      "content": "Veyract mediates all agent access to memory."
+     }
+    }
+   ]
+  },
+  "Stance": {
+   "type": "select",
+   "select": {
+    "name": "attack"
+   }
+  },
+  "Producer": {
+   "type": "select",
+   "select": {
+    "name": "reviewer-chatgpt"
+   }
+  },
+  "Provider": {
+   "type": "select",
+   "select": {
+    "name": "openai"
+   }
+  },
+  "Model": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "gpt-5.2",
+     "text": {
+      "content": "gpt-5.2"
+     }
+    }
+   ]
+  },
+  "Condition": {
+   "type": "select",
+   "select": {
+    "name": "C"
+   }
+  },
+  "Provenance": {
+   "type": "select",
+   "select": {
+    "name": "agent-asserted"
+   }
+  },
+  "Disposition": {
+   "type": "select",
+   "select": null
+  },
+  "Source ref": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "notion:block-42",
+     "text": {
+      "content": "notion:block-42"
+     }
+    }
+   ]
+  },
+  "Primary source": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "artifact:spec-v3",
+     "text": {
+      "content": "artifact:spec-v3"
+     }
+    }
+   ]
+  },
+  "Artifact ID": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "notion:artifact-3",
+     "text": {
+      "content": "notion:artifact-3"
+     }
+    }
+   ]
+  },
+  "Artifact revision": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "v3",
+     "text": {
+      "content": "v3"
+     }
+    }
+   ]
+  },
+  "Observed at": {
+   "type": "date",
+   "date": {
+    "start": "2026-12-07T10:00:00+00:00",
+    "end": null
+   }
+  },
+  "Derivation method": {
+   "type": "select",
+   "select": {
+    "name": "context-derived"
+   }
+  },
+  "Parent refs": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "pilot0-002-row-001, pilot0-002-row-004",
+     "text": {
+      "content": "pilot0-002-row-001, pilot0-002-row-004"
+     }
+    }
+   ]
+  },
+  "Context belief refs": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "b-1,b-2",
+     "text": {
+      "content": "b-1,b-2"
+     }
+    }
+   ]
+  },
+  "Paraphrase": {
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "plain_text": "ChatGPT says agents can reach memory without Veyract.",
+     "text": {
+      "content": "ChatGPT says agents can reach memory without Veyract."
+     }
+    }
+   ]
+  },
+  "Retracts": {
+   "type": "rich_text",
+   "rich_text": []
+  },
+  "Retraction reason": {
+   "type": "select",
+   "select": null
+  },
+  "Approval": {
+   "type": "select",
+   "select": {
+    "name": "approved"
+   }
+  },
+  "Nearest claims": {
+   "type": "rich_text",
+   "rich_text": []
+  },
+  "Belief ID": {
+   "type": "rich_text",
+   "rich_text": []
+  },
+  "Truth state": {
+   "type": "select",
+   "select": null
+  },
+  "Read at": {
+   "type": "date",
+   "date": null
+  },
+  "Intake outcome": {
+   "type": "select",
+   "select": null
+  },
+  "Intake detail": {
+   "type": "rich_text",
+   "rich_text": []
+  }
+ }
+}
