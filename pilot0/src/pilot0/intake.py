@@ -20,6 +20,7 @@ from uuid import UUID
 
 from mnemebrain_core.models import BeliefType
 
+from pilot0.metadata import EvidenceMeta
 from pilot0.rows import ProposalRow, to_evidence_input, validate
 from pilot0.store import PilotStore
 
@@ -279,7 +280,51 @@ def _ingest_evidence(store: PilotStore, row: ProposalRow, log: ReceiptLog) -> Re
 
 
 def _ingest_retraction(store: PilotStore, row: ProposalRow, log: ReceiptLog) -> Receipt:
-    raise NotImplementedError("retractions land in Task 5")
+    """Retract the evidence item carrying `row.retracts` (wrong or obsolete, spec §6).
+
+    lite stores no retraction reason: the receipt (and the Notion row) is its record.
+    """
+    targets = store.find_evidence(row.retracts)
+    if not targets:
+        receipt = _receipt(row, "stopped-missing-target", f"no evidence carries {row.retracts}")
+        log.append(receipt)
+        return receipt
+    belief, evidence = targets[0]
+    meta = EvidenceMeta.from_source_ref(evidence.source_ref)
+    if meta is None or meta.claim_key != row.claim_key:
+        receipt = _with_state(store, _receipt(row, "stopped-readback", "retract-key-mismatch"), belief.id)
+        log.append(receipt)
+        return receipt
+    if not evidence.valid:
+        # Already retracted, possibly by an earlier run interrupted before its receipt
+        # (or inside lite's two-step retract): complete the record, change nothing.
+        receipt = _with_state(store, _receipt(row, "already-retracted"), belief.id)
+        log.append(receipt)
+        return receipt
+
+    before = {ev.id: ev.valid for ev in belief.evidence if ev.id != evidence.id}
+    log.intent(row, "retraction")
+    store.retract(evidence.id)
+
+    crash_point("after-engine-write")
+    receipt = _with_state(store, _receipt(row, "retracted"), belief.id)
+    log.append(receipt)
+    crash_point("after-receipt")
+
+    after = store.get(belief.id)
+    problem = None
+    if after is None:
+        problem = "belief not found"
+    else:
+        validity = {ev.id: ev.valid for ev in after.evidence}
+        if validity.get(evidence.id) is not False:
+            problem = "retracted evidence is still valid"
+        elif any(validity.get(ev_id) != valid for ev_id, valid in before.items()):
+            problem = "retraction changed other evidence"
+    if problem:
+        receipt = _with_state(store, _receipt(row, "stopped-readback", problem), belief.id)
+        log.append(receipt)
+    return receipt
 
 
 def ingest(
