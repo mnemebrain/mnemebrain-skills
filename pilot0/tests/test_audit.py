@@ -2,6 +2,7 @@ import json
 import uuid
 
 import pytest
+from mnemebrain_core.models import BeliefType
 from mnemebrain_core.providers.base import EvidenceInput
 
 from conftest import make_row
@@ -142,3 +143,40 @@ def test_intent_without_receipt_explains_state_change(store, state):
     _snapshot(state["snapshots"], bid, "neither", "2099-01-01T10:00:00+00:00")
     _snapshot(state["snapshots"], bid, "true", "2099-01-03T10:00:00+00:00")
     assert _audit(store, state).decay_changes == []
+
+
+def test_unresolved_rejection_makes_audit_unclean(store, state):
+    # PR review F1: a rejected row (e.g. a needed retraction) must block reviewer context.
+    ingest(store, [make_row(), make_row(intake_id="pilot0-001-row-002", retracts="bad", retraction_reason="obsolete",
+                                         artifact_revision="v2", is_new_key=False)], state["log"])
+    result = _audit(store, state)
+    assert result.unresolved_rejections == ["pilot0-001-row-002"]
+    assert not result.clean
+
+
+def test_acknowledged_or_later_accepted_rejection_is_resolved(store, state):
+    bad = make_row(intake_id="pilot0-001-row-002", primary_source="", claim_key="k.b",
+                   canonical_claim="Another claim entirely.")
+    ingest(store, [make_row(), bad], state["log"])
+    from pilot0.audit import ack_rejection
+
+    ack_rejection(state["acks"].with_name("rejection-acks.jsonl"), "pilot0-001-row-002")
+    assert audit(store, state["log"], state["snapshots"], state["acks"],
+                 state["acks"].with_name("rejection-acks.jsonl")).clean
+    # A corrected row with the same id that is later accepted also resolves it.
+    fixed = make_row(intake_id="pilot0-001-row-002", claim_key="k.b", canonical_claim="Another claim entirely.")
+    ingest(store, [fixed], state["log"])
+    assert _audit(store, state).unresolved_rejections == []
+
+
+def test_detects_ambiguous_and_multi_key_beliefs(store, state):
+    # PR review F4.
+    store.create("First wording.", "k.shared", to_evidence_input(make_row(claim_key="k.shared")))
+    store.create("Second wording.", "k.shared",
+                 to_evidence_input(make_row(intake_id="pilot0-001-row-002", claim_key="k.shared")))
+    store.memory.believe("Two keys.", [EvidenceInput(source_ref="x", content="c", polarity="supports")],
+                         belief_type=BeliefType.FACT, tags=["k.one", "k.two"])
+    result = _audit(store, state)
+    assert result.ambiguous_claim_keys == ["k.shared"]
+    assert len(result.multi_key_beliefs) == 1
+    assert not result.clean

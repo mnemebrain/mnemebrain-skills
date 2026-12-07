@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from pilot0.audit import ack_orphan, audit
+from pilot0.audit import ack_orphan, ack_rejection, audit
 from pilot0.intake import IntakeHalted, Receipt, ReceiptLog, ingest
 from pilot0.metadata import PRODUCERS
 from pilot0.notion import AckLog, NotionClient, retry_writebacks
@@ -47,6 +47,10 @@ class State:
     @property
     def orphan_acks(self) -> Path:
         return self.dir / "orphan-acks.jsonl"
+
+    @property
+    def rejection_acks(self) -> Path:
+        return self.dir / "rejection-acks.jsonl"
 
     @property
     def context_dir(self) -> Path:
@@ -163,7 +167,7 @@ def cmd_context(args, state: State) -> int:
         print("refused: the last intake run did not complete", file=sys.stderr)
         return EXIT_GATE
     with _store(args) as store:
-        result = audit(store, log, state.snapshots, state.orphan_acks)
+        result = audit(store, log, state.snapshots, state.orphan_acks, state.rejection_acks)
         if not result.clean:
             print("refused: audit is not clean (run `pilot0 audit`)", file=sys.stderr)
             return EXIT_GATE
@@ -199,8 +203,10 @@ def cmd_context(args, state: State) -> int:
 def cmd_audit(args, state: State) -> int:
     for evidence_id in args.ack_orphan or []:
         ack_orphan(state.orphan_acks, evidence_id)
+    for intake_id in args.ack_rejected or []:
+        ack_rejection(state.rejection_acks, intake_id)
     with _store(args) as store:
-        result = audit(store, state.receipts, state.snapshots, state.orphan_acks)
+        result = audit(store, state.receipts, state.snapshots, state.orphan_acks, state.rejection_acks)
     for name, value in vars(result).items():
         if value:
             print(f"{name}: {value}")
@@ -247,6 +253,8 @@ def _parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("audit", parents=[common], help="integrity audit")
     p.add_argument("--ack-orphan", action="append", metavar="EVIDENCE_ID")
+    p.add_argument("--ack-rejected", action="append", metavar="INTAKE_ID",
+                   help="owner resolved a rejected row outside intake")
     p.set_defaults(func=cmd_audit)
     return parser
 

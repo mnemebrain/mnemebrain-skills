@@ -84,7 +84,9 @@ def row_from_page(page: dict) -> ProposalRow:
 
 
 def _rich_text(text: str) -> dict:
-    return {"rich_text": [{"type": "text", "text": {"content": text[:_TEXT_LIMIT]}}] if text else []}
+    # The 2000-character limit is per text object, so long text is split, never cut (PR review F5).
+    parts = [text[i : i + _TEXT_LIMIT] for i in range(0, len(text), _TEXT_LIMIT)]
+    return {"rich_text": [{"type": "text", "text": {"content": part}} for part in parts]}
 
 
 def _select(name: str | None) -> dict:
@@ -178,10 +180,11 @@ class AckLog:
 
 
 def pending(log: ReceiptLog, acks: AckLog) -> list[Receipt]:
-    """The latest receipt per intake_id that has a Notion row and has not been written back."""
-    latest: dict[str, Receipt] = {}
+    """The latest receipt per (intake_id, Notion page) that has not been written back. Two pages
+    carrying the same intake_id are two obligations (PR review F3)."""
+    latest: dict[tuple[str, str | None], Receipt] = {}
     for r in log.all():
-        latest[r.intake_id] = r
+        latest[(r.intake_id, r.row_page_id)] = r
     done = acks.acked()
     return [r for r in latest.values() if r.row_page_id and (r.intake_id, r.at) not in done]
 

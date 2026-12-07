@@ -37,7 +37,11 @@ Every command takes `--db PATH` (the local store) and `--state-dir DIR` (default
 5. **Writeback**, if any failed: `pilot0 writeback` retries from the receipt log; it never
    re-runs intake.
 6. **Audit:** `pilot0 audit` must print `audit: clean`. Inspected orphan evidence nodes are
-   acknowledged with `pilot0 audit --ack-orphan EVIDENCE_ID`.
+   acknowledged with `pilot0 audit --ack-orphan EVIDENCE_ID`. An approved row that intake
+   rejected (`rejected-invalid`) keeps the audit unclean until a corrected row with the same
+   intake ID is accepted, or the owner records it as resolved with
+   `pilot0 audit --ack-rejected INTAKE_ID`. A rerun that finds an already-ingested row re-checks
+   it and halts (`stopped-readback`) if it is misplaced; retracting the misplaced item clears it.
 7. **Read states:** `pilot0 query KEY… --snapshot` (diagnostic output; snapshots feed the decay
    check).
 8. **Reviewer context** for condition C: `pilot0 context --round NNN --reviewer PRODUCER
@@ -45,6 +49,13 @@ Every command takes `--db PATH` (the local store) and `--state-dir DIR` (default
    is done. It refuses (exit 4) after an incomplete intake run or an unclean audit, and writes a
    frozen package `context/NNN-PRODUCER-C.json` (text, length, SHA-256, exact IDs) that is never
    overwritten.
+
+## Known limitations
+
+- Condition C context (`pilot0 context`) lists claims, truth states, producers, derivation
+  methods, primary sources and intake IDs, but not the evidence paraphrases, as the frozen plan
+  specifies. If C does worse than B, that may reflect sparse evidence summaries rather than
+  belief-driven context as such; record this when interpreting results.
 
 ## Notion templates
 

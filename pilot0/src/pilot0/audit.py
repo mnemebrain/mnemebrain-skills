@@ -27,6 +27,9 @@ class AuditResult:
     orphan_evidence: list[str] = field(default_factory=list)
     incomplete_run: bool = False
     decay_changes: list[str] = field(default_factory=list)
+    unresolved_rejections: list[str] = field(default_factory=list)
+    ambiguous_claim_keys: list[str] = field(default_factory=list)
+    multi_key_beliefs: list[str] = field(default_factory=list)
 
     @property
     def clean(self) -> bool:
@@ -38,6 +41,9 @@ class AuditResult:
             or self.orphan_evidence
             or self.incomplete_run
             or self.decay_changes
+            or self.unresolved_rejections
+            or self.ambiguous_claim_keys
+            or self.multi_key_beliefs
         )
 
 
@@ -49,10 +55,18 @@ def ack_orphan(path: Path, evidence_id: str) -> None:
         f.write(json.dumps({"evidence_id": evidence_id, "at": datetime.now(timezone.utc).isoformat()}) + "\n")
 
 
-def _acked(path: Path | None) -> set[str]:
+def ack_rejection(path: Path, intake_id: str) -> None:
+    """Record that the owner resolved a rejected row outside intake (PR review F1)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"intake_id": intake_id, "at": datetime.now(timezone.utc).isoformat()}) + "\n")
+
+
+def _acked(path: Path | None, key: str = "evidence_id") -> set[str]:
     if path is None or not Path(path).exists():
         return set()
-    return {json.loads(line)["evidence_id"] for line in Path(path).read_text().splitlines() if line.strip()}
+    return {json.loads(line)[key] for line in Path(path).read_text().splitlines() if line.strip()}
 
 
 def _orphans(store: PilotStore) -> list[str]:
@@ -78,9 +92,22 @@ def audit(
     log: ReceiptLog,
     snapshots_path: Path,
     orphan_acks_path: Path | None = None,
+    rejection_acks_path: Path | None = None,
 ) -> AuditResult:
     result = AuditResult()
     beliefs = store.all_beliefs()
+
+    key_counts: Counter[str] = Counter(tag for belief in beliefs for tag in set(belief.tags))
+    result.ambiguous_claim_keys = sorted(k for k, n in key_counts.items() if n > 1)
+    result.multi_key_beliefs = sorted(str(b.id) for b in beliefs if len(set(b.tags)) > 1)
+
+    # A row whose latest receipt is rejected-invalid was approved but never applied (e.g. a
+    # needed retraction): it blocks reviewer context until fixed or acknowledged (PR review F1).
+    latest_outcome = {r.intake_id: r.outcome for r in log.all()} if log.path.exists() else {}
+    resolved = _acked(rejection_acks_path, "intake_id")
+    result.unresolved_rejections = sorted(
+        i for i, outcome in latest_outcome.items() if outcome == "rejected-invalid" and i not in resolved
+    )
 
     counts: Counter[str] = Counter()
     belief_of: dict[str, str] = {}

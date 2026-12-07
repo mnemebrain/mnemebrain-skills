@@ -159,3 +159,10 @@ def test_neighbours_lists_store_and_pending_rows(env, monkeypatch):
     text = {pid: props["rich_text"][0]["text"]["content"] for pid, props in written.items()}
     assert text["p1"].startswith("pending: k.two · 1.00")
     assert text["p3"].startswith(f"{KEY} · 1.00 · {make_row().canonical_claim}")
+
+
+def test_audit_ack_rejected_clears_rejection(env):
+    laundering = make_row(intake_id="pilot0-001-row-002", provenance="human-confirmed", disposition="confirm-support")
+    env["run"]("intake", "--rows", env["rows_file"](make_row(), laundering), "--no-writeback")
+    assert env["run"]("audit") == 1
+    assert env["run"]("audit", "--ack-rejected", "pilot0-001-row-002") == 0

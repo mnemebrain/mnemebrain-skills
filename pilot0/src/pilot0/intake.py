@@ -230,6 +230,14 @@ def _ingest_evidence(store: PilotStore, row: ProposalRow, log: ReceiptLog) -> Re
             details.append("content-differs")
         if row.claim_key not in belief.tags:
             details.append("tag-mismatch")
+        # PR review F2: a crash between the receipt and read-back leaves an unverified write, so
+        # verify again before skipping. Retracted evidence is exempt: retracting a misplaced item
+        # is how the owner clears the halt.
+        problem = _readback(store, row, belief.id) if stored.valid else None
+        if problem:
+            receipt = _with_state(store, _receipt(row, "stopped-readback", problem), belief.id)
+            log.append(receipt)
+            return receipt
         receipt = _with_state(store, _receipt(row, "skipped-already-ingested", "; ".join(details)), belief.id)
         log.append(receipt)
         return receipt

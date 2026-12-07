@@ -117,3 +117,30 @@ def test_failed_writeback_stays_pending_then_retries(store, tmp_path):
     assert retry_writebacks(client, log, acks) == (1, 0)
     assert pending(log, acks) == []
     assert len(store.find_evidence("pilot0-001-row-001")) == 1
+
+
+def test_pending_keeps_each_page_for_a_shared_intake_id(tmp_path):
+    # PR review F3: two Notion pages carrying the same intake_id are two writeback obligations.
+    log, acks = ReceiptLog(tmp_path / "receipts.jsonl"), AckLog(tmp_path / "acks.jsonl")
+    a = Receipt(intake_id="pilot0-001-row-001", outcome="created", at="2026-12-07T10:00:00+00:00", row_page_id="page-A")
+    b = Receipt(intake_id="pilot0-001-row-001", outcome="skipped-already-ingested", at="2026-12-07T10:00:01+00:00",
+                row_page_id="page-B")
+    log.append(a)
+    log.append(b)
+    acks.ack(b)
+    assert [(r.row_page_id, r.outcome) for r in pending(log, acks)] == [("page-A", "created")]
+
+
+def test_long_rich_text_is_split_not_truncated():
+    # PR review F5: Notion caps each text object at 2000 chars, not the property.
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={})
+
+    text = "x" * 4500
+    _client(handler).write_neighbours("page-1", text)
+    parts = seen[0]["properties"]["Nearest claims"]["rich_text"]
+    assert [len(p["text"]["content"]) for p in parts] == [2000, 2000, 500]
+    assert "".join(p["text"]["content"] for p in parts) == text

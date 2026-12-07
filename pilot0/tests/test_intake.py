@@ -51,10 +51,35 @@ def test_intake_id_under_other_key_not_duplicated(store, log):
     row = make_row(claim_key="k.a")
     # An earlier silent merge put this intake_id under another key.
     store.create("Other claim.", "k.other", to_evidence_input(row))
+    # PR review F2: the skip path re-runs read-back, so a past merge halts (spec §7.5).
+    with pytest.raises(IntakeHalted) as halted:
+        ingest(store, [row], log)
+    assert halted.value.receipt.outcome == "stopped-readback"
+    assert "lacks tag k.a" in halted.value.receipt.detail
+    assert _evidence_count(store, row.intake_id) == 1
+
+
+def test_skip_path_reruns_readback(store, log):
+    # PR review F2: a crash after the receipt but before read-back leaves an unverified write;
+    # the rerun must verify it, not just skip it. Here the belief is not a FACT.
+    row = make_row()
+    store.memory.believe(row.canonical_claim, [to_evidence_input(row)], tags=[row.claim_key])
+    with pytest.raises(IntakeHalted) as halted:
+        ingest(store, [row], log)
+    assert halted.value.receipt.outcome == "stopped-readback"
+    assert "belief_type" in halted.value.receipt.detail
+    assert _evidence_count(store, row.intake_id) == 1
+
+
+def test_skip_of_retracted_evidence_is_not_halted(store, log):
+    # Retracting a misplaced item is how the owner clears a read-back halt.
+    row = make_row(claim_key="k.a")
+    store.create("Other claim.", "k.other", to_evidence_input(row))
+    [(_, ev)] = store.find_evidence(row.intake_id)
+    store.retract(ev.id)
     [r] = ingest(store, [row], log)
     assert r.outcome == "skipped-already-ingested"
-    assert r.detail == "tag-mismatch"
-    assert _evidence_count(store, row.intake_id) == 1
+    assert "tag-mismatch" in r.detail
 
 
 def test_duplicate_intake_id_in_batch_and_corrected_content(store, log):
