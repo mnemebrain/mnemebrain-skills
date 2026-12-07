@@ -42,3 +42,34 @@ def make_row(**overrides) -> ProposalRow:
 @pytest.fixture
 def row_factory():
     return make_row
+
+
+class KeyedEmbedder:
+    """Deterministic test embedder: one one-hot vector per distinct text (512 dims),
+    assigned in first-seen order; a text listed in `aliases` reuses its target's
+    vector, so the two have cosine 1.0. Distinct texts have cosine 0.0."""
+
+    DIM = 512
+
+    def __init__(self, aliases: dict[str, str] | None = None) -> None:
+        self.aliases = aliases or {}
+        self._index: dict[str, int] = {}
+
+    def embed(self, text: str) -> list[float]:
+        text = self.aliases.get(text, text)
+        i = self._index.setdefault(text, len(self._index))
+        if i >= self.DIM:
+            raise ValueError("KeyedEmbedder ran out of dimensions")
+        vec = [0.0] * self.DIM
+        vec[i] = 1.0
+        return vec
+
+    def similarity(self, a: list[float], b: list[float]) -> float:
+        return float(sum(x * y for x, y in zip(a, b, strict=True)))
+
+
+@pytest.fixture
+def store(tmp_path):
+    from pilot0.store import PilotStore
+
+    return PilotStore(str(tmp_path / "kuzu"), KeyedEmbedder())
