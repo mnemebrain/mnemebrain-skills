@@ -6,6 +6,7 @@ claim_key tag, never from text similarity (spec §6).
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -19,6 +20,41 @@ from pilot0.metadata import EvidenceMeta
 # list_beliefs defaults to limit=50; every internal listing must see the whole store.
 _ALL = 1_000_000
 COLLISION_THRESHOLD = 0.92  # spec §7: do not tune
+
+
+class _CrashingConnection:
+    """Delegates to a Kùzu connection; exits on the first evidence edge written after an
+    evidence node, i.e. inside lite's non-atomic upsert (F10)."""
+
+    def __init__(self, conn) -> None:
+        self._conn = conn
+        self._node_written = False
+
+    def execute(self, statement, *args, **kwargs):
+        if statement.startswith("MERGE (e:EvidenceNode"):
+            self._node_written = True
+        elif self._node_written and "MERGE (b)-[:HAS_EVIDENCE]" in statement:
+            os._exit(86)
+        return self._conn.execute(statement, *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+def _install_crash_hooks(memory: BeliefMemory, point: str | None) -> None:
+    """Preflight-only fault injection (spec §5, F10). Inert unless PILOT0_CRASH_AT names a
+    hook; these wrap lite's private store because the crash windows are inside lite."""
+    store = memory._store
+    if point == "mid-upsert":
+        store._conn = _CrashingConnection(store._conn)
+    elif point == "mid-retract":
+        update_evidence = store.update_evidence
+
+        def crash_after_update(evidence):
+            update_evidence(evidence)
+            os._exit(86)  # evidence marked invalid; the belief upsert never happens
+
+        store.update_evidence = crash_after_update
 
 
 class PilotStore:
@@ -41,6 +77,7 @@ class PilotStore:
             embedder = SentenceTransformerProvider()
         self.embedder = embedder
         self.memory = BeliefMemory(db_path, embedder, max_db_size=max_db_size)
+        _install_crash_hooks(self.memory, os.environ.get("PILOT0_CRASH_AT"))
 
     def close(self) -> None:
         self.memory.close()
