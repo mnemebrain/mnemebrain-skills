@@ -44,6 +44,17 @@ SELECT_FIELDS = {
 }
 LIST_FIELDS = {"Parent refs": "parent_refs", "Context belief refs": "context_belief_refs"}
 OPTIONAL_FIELDS = {"retracts", "retraction_reason", "disposition"}  # empty -> None
+WRITEBACK_FIELDS = ("Nearest claims", "Belief ID", "Truth state", "Read at", "Intake outcome", "Intake detail")
+# Every property of the Scribe proposal data source; docs are tested to list each one.
+PROPERTIES: tuple[str, ...] = (
+    "Intake ID",
+    "NEW key",
+    *TEXT_FIELDS,
+    *SELECT_FIELDS,
+    *LIST_FIELDS,
+    "Observed at",
+    *WRITEBACK_FIELDS,
+)
 
 
 def _plain(value: dict | None) -> str:
