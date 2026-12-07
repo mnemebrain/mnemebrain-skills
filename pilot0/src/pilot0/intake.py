@@ -115,6 +115,9 @@ class ReceiptLog:
             Receipt(**{k: v for k, v in d.items() if k in names}) for d in self._lines() if d.get("type") == "receipt"
         ]
 
+    def all_intents(self) -> list[dict]:
+        return [d for d in self._lines() if d.get("type") == "intent"]
+
     def intents(self, intake_id: str) -> list[dict]:
         return [d for d in self._lines() if d.get("type") == "intent" and d["intake_id"] == intake_id]
 

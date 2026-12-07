@@ -70,7 +70,9 @@ ingests them.
     older artifact revisions (from `pilot0 query KEY…`, which the owner runs, or from prior rows)
     and ask the owner to mark each item "still applies" or "obsolete". Each obsolete item becomes a
     retraction row: `Retracts` = its intake ID, `Retraction reason` = `obsolete` (or `wrong` when
-    the owner says so), `Artifact revision` = this round's revision.
+    the owner says so), `Artifact revision` = this round's revision, and its own `Intake ID` and
+    `Claim key` (the retracted item's key). A retraction row needs nothing else: leave the
+    evidence properties empty.
 12. **Intake IDs.** `Intake ID` is `pilot0-NNN-row-NNN` (round, then row number). Never reuse one,
     not even for a corrected row: a correction is a new row.
 
@@ -92,7 +94,7 @@ Fill these properties. `pilot0` validates every row and rejects the ones that br
 | `Provenance` | select | `agent-asserted` / `human-confirmed` |
 | `Disposition` | select | owner rows only |
 | `Source ref` | rich_text | where the statement is (page or block link) |
-| `Primary source` | rich_text | the underlying source the statement rests on |
+| `Primary source` | rich_text | the underlying source the statement rests on (required on evidence rows) |
 | `Artifact ID` | rich_text | the round's artifact |
 | `Artifact revision` | rich_text | the revision reviewed |
 | `Observed at` | date | when the statement was made (ISO-8601) |

@@ -116,3 +116,29 @@ def test_acknowledged_orphan_is_clean(store, state):
     result = _audit(store, state)
     assert result.orphan_evidence == []
     assert result.clean
+
+
+def test_skipped_receipt_does_not_explain_state_change(store, state):
+    # Review finding 3: a rerun's skipped receipts changed nothing, so a flip next to them is decay.
+    ingest(store, [make_row()], state["log"])
+    [(belief, _)] = store.find_evidence("pilot0-001-row-001")
+    bid = str(belief.id)
+    _snapshot(state["snapshots"], bid, "true", "2099-01-01T10:00:00+00:00")
+    state["log"].append(Receipt(intake_id="pilot0-001-row-001", outcome="skipped-already-ingested",
+                                at="2099-01-02T10:00:00+00:00", belief_id=bid))
+    _snapshot(state["snapshots"], bid, "neither", "2099-01-03T10:00:00+00:00")
+    assert len(_audit(store, state).decay_changes) == 1
+
+
+def test_intent_without_receipt_explains_state_change(store, state):
+    # A crash after the engine write leaves only the intent line; that write did change state.
+    ingest(store, [make_row()], state["log"])
+    [(belief, _)] = store.find_evidence("pilot0-001-row-001")
+    bid = str(belief.id)
+    with state["log"].path.open("a") as f:
+        f.write(json.dumps({"type": "intent", "intake_id": "pilot0-001-row-001", "kind": "evidence",
+                            "claim_key": "veyract.memory.access.mediated", "retracts": None,
+                            "at": "2099-01-02T10:00:00+00:00"}) + "\n")
+    _snapshot(state["snapshots"], bid, "neither", "2099-01-01T10:00:00+00:00")
+    _snapshot(state["snapshots"], bid, "true", "2099-01-03T10:00:00+00:00")
+    assert _audit(store, state).decay_changes == []

@@ -15,6 +15,9 @@ from pilot0.metadata import EvidenceMeta
 from pilot0.store import PilotStore
 
 
+_WRITES = ("created", "revised", "retracted")
+
+
 @dataclass
 class AuditResult:
     duplicate_intake_ids: list[str] = field(default_factory=list)
@@ -101,17 +104,25 @@ def audit(
     result.orphan_evidence = [o for o in _orphans(store) if o not in acked]
     result.incomplete_run = not log.last_run_complete() if log.path.exists() else False
 
-    # Decay: a state change between two snapshots of a belief with no intake or retraction
-    # touching that belief in between.
+    # Decay: a state change between two snapshots of a belief with no write to that belief in
+    # between. Writes are the receipts that changed something, plus intent lines (written just
+    # before every engine mutation, so a crash after the write still counts). Skipped,
+    # already-retracted, rejected and stopped receipts wrote nothing (review finding 3).
     changes_at: dict[str, list[datetime]] = defaultdict(list)
-    for r in log.all():
-        if r.outcome in ("rejected-invalid",) or r.outcome.startswith("stopped-"):
-            continue
-        targets = {r.belief_id} if r.belief_id else set()
-        if r.retracts and r.retracts in belief_of:
-            targets.add(belief_of[r.retracts])
+
+    def note(at: str, belief_id: str | None, intake_id: str | None, retracts: str | None) -> None:
+        targets = {belief_id} if belief_id else set()
+        for ref in (intake_id, retracts):
+            if ref and ref in belief_of:
+                targets.add(belief_of[ref])
         for bid in targets:
-            changes_at[bid].append(_ts(r.at))
+            changes_at[bid].append(_ts(at))
+
+    for r in log.all():
+        if r.outcome in _WRITES:
+            note(r.at, r.belief_id, None if r.retracts else r.intake_id, r.retracts)
+    for d in log.all_intents():
+        note(d["at"], None, None if d.get("retracts") else d["intake_id"], d.get("retracts"))
 
     snapshots: dict[str, list[dict]] = defaultdict(list)
     if Path(snapshots_path).exists():

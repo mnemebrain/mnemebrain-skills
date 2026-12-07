@@ -1,4 +1,5 @@
 import math
+from mnemebrain_core.providers.base import EvidenceInput
 import sys
 from datetime import timezone
 
@@ -102,3 +103,39 @@ def test_nearest_returns_top_k_sorted(tmp_path):
     sims = [sim for _, sim in top]
     assert sims == sorted(sims, reverse=True)
     assert sims[0] == pytest.approx(math.cos(math.radians(20)))
+
+
+class _OrthogonalEmbedder:
+    """80-dim: `query` on axis 0; TARGET at cosine 0.95 to it; each D<i> at 0.80 to it on its
+    own extra axis, so the distractors are only 0.64 similar to each other and never merge."""
+
+    def embed(self, text):
+        v = [0.0] * 80
+        if text == "query":
+            v[0] = 1.0
+        elif text == "TARGET":
+            v[0], v[1] = 0.95, math.sqrt(1 - 0.95**2)
+        else:
+            v[0], v[int(text[1:]) + 2] = 0.8, 0.6
+        return v
+
+    def similarity(self, a, b):
+        return float(sum(x * y for x, y in zip(a, b, strict=True)))
+
+
+def test_similar_and_nearest_not_truncated_by_rank(tmp_path):
+    # Review finding 1: lite's search ranks by 0.7*sim + 0.3*confidence and cuts at the limit
+    # before we filter by similarity. 55 confident beliefs at cosine 0.80 must not push a
+    # low-confidence 0.95 match out of the collision check or the nearest list.
+    s = PilotStore(str(tmp_path / "kuzu"), _OrthogonalEmbedder())
+    weak = EvidenceInput(source_ref="x", content="c", polarity="supports", weight=0.6, reliability=0.6)
+    strong = EvidenceInput(source_ref="x", content="c", polarity="supports", weight=0.9, reliability=0.9)
+    target = s.create("TARGET", "k.target", weak)
+    for _ in range(4):
+        s.add(target, weak)
+    for i in range(55):
+        b = s.create(f"D{i}", f"k.d{i}", strong)
+        s.add(b, strong)
+    assert len(s.all_beliefs()) == 56
+    assert [b.claim for b, _ in s.similar("query")] == ["TARGET"]
+    assert s.nearest("query", 1)[0][0].claim == "TARGET"

@@ -109,7 +109,9 @@ class PilotStore:
         return found
 
     def _by_similarity(self, text: str) -> list[tuple[Belief, float]]:
-        matches = [(b, sim) for b, sim, _, _ in self.memory.search(text, limit=50)]
+        # lite ranks by 0.7*sim + 0.3*confidence and cuts at `limit` before we sort by
+        # similarity alone: a low-confidence close match must never be cut (review finding 1).
+        matches = [(b, sim) for b, sim, _, _ in self.memory.search(text, limit=_ALL)]
         matches.sort(key=lambda m: m[1], reverse=True)
         return matches
 

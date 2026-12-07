@@ -62,6 +62,15 @@ def validate(row: ProposalRow) -> list[str]:
         errors.append("retracts: must match pilot0-NNN-row-NNN")
     if not CLAIM_KEY_RE.match(row.claim_key or ""):
         errors.append("claim_key: must be a dotted lowercase key")
+    if row.is_retraction:
+        # A retraction writes no evidence: only its own fields apply (review finding 2), so an
+        # owner may retract without inventing a stance, disposition or paraphrase.
+        if row.retraction_reason not in ("wrong", "obsolete"):
+            errors.append("retraction_reason: must be wrong or obsolete")
+        if not row.artifact_revision:
+            errors.append("artifact_revision: required for a retraction")
+        return errors
+
     if row.stance not in ("support", "attack"):
         errors.append("stance: must be support or attack")
 
@@ -106,11 +115,9 @@ def validate(row: ProposalRow) -> list[str]:
     elif "\n" in row.paraphrase or len(row.paraphrase) > 300:
         errors.append("paraphrase: one line, at most 300 characters")
 
-    if row.is_retraction:
-        if row.retraction_reason not in ("wrong", "obsolete"):
-            errors.append("retraction_reason: must be wrong or obsolete")
-        if not row.artifact_revision:
-            errors.append("artifact_revision: required for a retraction")
+    if not row.primary_source:
+        # An empty source would form (or merge) independent groups by accident.
+        errors.append("primary_source: required")
     return errors
 
 

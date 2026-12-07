@@ -2,7 +2,7 @@ import pytest
 
 from conftest import make_row
 from pilot0.metadata import EvidenceMeta
-from pilot0.rows import to_evidence_input, to_meta, validate
+from pilot0.rows import ProposalRow, to_evidence_input, to_meta, validate
 
 OWNER = dict(producer="owner", provider="human", provenance="human-confirmed", condition="")
 
@@ -100,3 +100,33 @@ def test_load_rows_json_ignores_unknown_keys(tmp_path):
     path = tmp_path / "rows.json"
     path.write_text(json.dumps([item]))
     assert load_rows_json(path) == [make_row()]
+
+
+def _bare_retraction(**kw):
+    fields = dict(intake_id="pilot0-004-row-001", claim_key="veyract.memory.access.mediated",
+                  canonical_claim="", stance="", producer="", provider="", model="", condition="",
+                  provenance="", disposition=None, source_ref="", primary_source="", artifact_id="",
+                  artifact_revision="v4", observed_at="", derivation_method="", paraphrase="",
+                  retracts="pilot0-001-row-001", retraction_reason="obsolete", approval="approved")
+    fields.update(kw)
+    return ProposalRow(**fields)
+
+
+def test_retraction_row_needs_only_retraction_fields():
+    # Review finding 2: the scribe fills Retracts, reason and revision; nothing else applies.
+    assert validate(_bare_retraction()) == []
+
+
+def test_owner_retraction_is_valid():
+    row = _bare_retraction(producer="owner", provider="human", provenance="human-confirmed")
+    assert validate(row) == []
+
+
+def test_retraction_still_checks_its_own_fields():
+    errors = validate(_bare_retraction(retraction_reason="", artifact_revision="", retracts="row-1"))
+    assert {e.split(":")[0] for e in errors} == {"retracts", "retraction_reason", "artifact_revision"}
+
+
+def test_evidence_row_requires_primary_source():
+    # Re-graded minor: an empty primary source would count as its own independent group.
+    assert validate(make_row(primary_source="")) == ["primary_source: required"]
