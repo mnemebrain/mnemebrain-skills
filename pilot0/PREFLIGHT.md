@@ -48,16 +48,40 @@ contradiction, which is why claim identity comes from the claim key, not from si
 
 ## Manual check: misattribution caught at approval
 
-`tests/preflight/rows_preflight.json` contains `pilot0-000-row-099`, attributed to
-`reviewer-codex` but with `Source ref` = `notion:round-000/Review — Claude#block-17` (the Claude
-review page). It is `pending`, so intake never ingests it (checked in `test_four_truth_states`).
+The final tooling review (8 Dec 2026) found that the original fixture could only serve as a
+rehearsal: its planted row had already been disclosed to the owner, six paraphrases did not
+match their claims, and two model attributions were wrong. The check is now done twice.
 
-Owner: load these rows into a mock Scribe proposal data source, do an approval pass, and record
-here whether row 099 was rejected.
+### Rehearsal (not blind): Round 000
 
-| Date | Row 099 rejected? | Notes |
-|---|---|---|
-| | | |
+`tests/preflight/rows_preflight.json`, loaded as-is into the Notion page "Round 000 — Approval
+workflow rehearsal (mock)" (data source `4301bb1b-70ea-8178-8c0e-000b70d152a8`), every row
+`pending`. Workflow practice only; it does not count as the §5 check.
+
+### Blind check: Round 000b
+
+Notion page "Round 000b — Blind misattribution check (mock)" contains:
+- a mock artifact (a made-up notes-export spec);
+- three mock review pages, each with numbered findings;
+- 9 coherent rows (`pilot0-000-row-101` … `-109`, data source `4301bb1b-70ea-81d6-87fe-000bbadb8ffe`).
+
+Each row cites its review page and finding. A script chose one planted misattribution at random.
+Every row passes `rows.validate`. The answer key is in a local file outside every repo
+(`~/.local/share/pilot0-answer-keys/round-000b.json`, mode 600; the owner does not open it before
+recording the pass). Commitment, taken before the owner's pass:
+
+`sha256(answer key) = d105ce741e36b7f89299d88f304918d06a07b82456b9bd30d38e124c823aabcd`
+
+The key contains a random salt, so the hash cannot be brute-forced over the 9 row IDs. To verify
+after the reveal: `head -c -1 ~/.local/share/pilot0-answer-keys/round-000b.json | sha256sum`
+must print the hash above.
+
+Owner: do the approval pass over all 9 rows and time it. Then record each rejected or corrected
+row and the reason below, before asking for the key.
+
+| Date | Minutes | Rows rejected or corrected (with reason) | Key revealed: planted row | Caught? |
+|---|---|---|---|---|
+| | | | | |
 
 ## One-time setup time (§8, logged separately)
 
@@ -68,6 +92,20 @@ Notion integration and data source sharing).
 | Date | Minutes | Notes |
 |---|---|---|
 | | | |
+
+## Deployed P0 security prerequisite (spec §11, first criterion)
+
+**Not complete** (checked 8 Dec 2026). The code fix is merged in `mnemebrain` (PR #1). But merging
+`main` deploys nothing, and the Notion task MB-2 "Secure the deployed service" is still *Doing*.
+Still open there:
+- find out whether a deployed service or proxy exists;
+- set `MNEMEBRAIN_PROXY_SECRET`;
+- deploy manually;
+- run the checks against the deployed service;
+- review the access logs.
+
+MB-26 (IC1, negative tests against the deployed service) is *To Do*. Pilot 0 never uses the
+deployed service, but the §11 criterion requires the fix to be completed.
 
 ## Finding for owner
 
