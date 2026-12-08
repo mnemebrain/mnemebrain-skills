@@ -7,6 +7,10 @@ Run: `uv run pytest -m preflight -v -s` (real local `sentence-transformers/all-M
 embedder on CPU, disposable Kùzu stores under `tmp_path`, embedded mnemebrain-lite b20be4f; never
 the deployed service). Result on 2026-12-07: **12 passed, 1 xfailed** (90 s).
 
+**Rerun at the final tooling commit `7a7c781`** (PR #1 follow-up R1, R2), 2026-12-08, mnemebrain-lite
+`b20be4f`: preflight **12 passed, 1 xfailed** (72 s), identical results and cosines to the table
+below; unit suite (`uv run pytest`) **122 passed**.
+
 **Round 1 must not start until the owner has reviewed this record and completed the manual item
 below.** Material preflight problems return to the owner before round 1 (spec §5).
 
