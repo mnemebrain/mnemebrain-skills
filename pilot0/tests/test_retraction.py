@@ -92,6 +92,15 @@ def test_retractions_run_after_evidence_rows(store, log):
     assert _state(store) == "true"
 
 
+def test_retraction_of_stored_evidence_runs_before_evidence_rows(store, log):
+    # PR follow-up R2: a corrective retraction must not wait behind an evidence row that halts.
+    ingest(store, [SUPPORT], log)
+    batch = [ATTACK, _retraction("pilot0-001-row-003", "pilot0-001-row-001")]
+    receipts = ingest(store, batch, log)
+    assert [r.outcome for r in receipts] == ["retracted", "revised"]
+    assert _state(store) == "false"
+
+
 def test_retraction_after_partial_engine_retract(store, log):
     ingest(store, [SUPPORT, ATTACK], log)
     # lite's retract is two steps: update the evidence node, then upsert the belief.

@@ -23,8 +23,16 @@ sentence-transformers embedder never touches a GPU. The first run downloads the 
 ## Per-round sequence
 
 Every command takes `--db PATH` (the local store) and `--state-dir DIR` (default
-`./pilot0-state`: `receipts.jsonl`, `acks.jsonl`, `snapshots.jsonl`, `orphan-acks.jsonl`,
-`context/`).
+`./pilot0-state`):
+
+| File | Contents |
+|---|---|
+| `receipts.jsonl` | receipts, intent lines and run markers written by intake |
+| `acks.jsonl` | Notion writebacks done, per intake ID and row page |
+| `snapshots.jsonl` | truth-state snapshots from `query --snapshot`, for the decay check |
+| `orphan-acks.jsonl` | orphan evidence nodes the owner inspected |
+| `rejection-acks.jsonl` | rejected rows the owner resolved: intake ID, row page, rejection time, reason |
+| `context/` | frozen condition C context packages |
 
 1. **Scribe pass:** run the `pilot0-scribe` skill (`scribe/SKILL.md`) for round `NNN`. It writes
    `pending` rows to the round's Scribe proposal data source and nothing else.
@@ -39,9 +47,32 @@ Every command takes `--db PATH` (the local store) and `--state-dir DIR` (default
 6. **Audit:** `pilot0 audit` must print `audit: clean`. Inspected orphan evidence nodes are
    acknowledged with `pilot0 audit --ack-orphan EVIDENCE_ID`. An approved row that intake
    rejected (`rejected-invalid`) keeps the audit unclean until a corrected row with the same
-   intake ID is accepted, or the owner records it as resolved with
-   `pilot0 audit --ack-rejected INTAKE_ID`. A rerun that finds an already-ingested row re-checks
-   it and halts (`stopped-readback`) if it is misplaced; retracting the misplaced item clears it.
+   intake ID is accepted on the same row page, or the owner resolves it with
+   `pilot0 audit --ack-rejected INTAKE_ID --reason TEXT [--page ROW_PAGE_ID]`. Rejections are
+   tracked per row page and per occurrence: an acknowledgement covers only the rejection it was
+   given for, so a later rejection of the same row needs a fresh one, and an accepted row on
+   another page with the same intake ID never resolves it. Name `--page` when several pages are
+   rejected under one intake ID.
+   An incorrect committed merge (evidence on a belief without its claim key; see below) keeps
+   the audit NOT clean for good.
+
+### Misplaced evidence (incorrect committed merge)
+
+A rerun that finds an already-ingested row re-checks it and halts (`stopped-readback`, "belief
+lacks tag …") if its evidence sits on a belief without the row's claim key. Recovery:
+
+1. Add an approved retraction row (`Retracts` = the misplaced intake ID, reason `wrong`, the
+   row's own claim key). The misplaced row may stay approved: retractions of evidence already in
+   the store run before evidence rows, so the next `pilot0 intake` retracts the item first and
+   then skips the row (`skipped-already-ingested`, `tag-mismatch`) instead of halting.
+2. **Operational recovery:** the item no longer counts towards the belief, and `audit` no longer
+   lists it under `tag_mismatches`.
+3. **Historical integrity:** `audit` keeps listing it under `incorrect_merges` and stays NOT
+   clean, so `pilot0 context` stays refused for this store. Retraction does not undo the merge.
+4. **Pilot acceptance:** the §11 criterion "zero detected incorrect committed claim merges" is
+   violated. Record the incident on the round's Measurements page. The spec's rule applies:
+   evidence integrity failed, so stop and investigate. Whether to restart the affected run on a
+   fresh `--db` and `--state-dir` is the owner's decision; the tooling never makes it.
 7. **Read states:** `pilot0 query KEY… --snapshot` (diagnostic output; snapshots feed the decay
    check).
 8. **Reviewer context** for condition C: `pilot0 context --round NNN --reviewer PRODUCER

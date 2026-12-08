@@ -165,4 +165,22 @@ def test_audit_ack_rejected_clears_rejection(env):
     laundering = make_row(intake_id="pilot0-001-row-002", provenance="human-confirmed", disposition="confirm-support")
     env["run"]("intake", "--rows", env["rows_file"](make_row(), laundering), "--no-writeback")
     assert env["run"]("audit") == 1
-    assert env["run"]("audit", "--ack-rejected", "pilot0-001-row-002") == 0
+    assert env["run"]("audit", "--ack-rejected", "pilot0-001-row-002") == 2  # a reason is required
+    assert env["run"]("audit", "--ack-rejected", "pilot0-001-row-002", "--reason", "laundering row withdrawn") == 0
+    acks = (env["state"] / "rejection-acks.jsonl").read_text()
+    assert "laundering row withdrawn" in acks and "rejected_at" in acks
+
+
+def test_audit_reports_incorrect_merge_as_criterion_violation(env, capsys):
+    from pilot0.store import PilotStore
+    from pilot0.rows import to_evidence_input
+
+    env["run"]("intake", "--rows", env["rows_file"](make_row()), "--no-writeback")
+    with PilotStore(str(env["state"].parent / "kuzu"), cli._EMBEDDER_FACTORY()) as store:
+        store.create("Other claim.", "k.other",
+                     to_evidence_input(make_row(intake_id="pilot0-001-row-002", claim_key="k.a")))
+    capsys.readouterr()
+    assert env["run"]("audit") == 1
+    out = capsys.readouterr().out
+    assert "incorrect_merges: ['pilot0-001-row-002']" in out
+    assert "§11" in out

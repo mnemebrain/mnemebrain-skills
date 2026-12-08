@@ -6,8 +6,8 @@ from mnemebrain_core.models import BeliefType
 from mnemebrain_core.providers.base import EvidenceInput
 
 from conftest import make_row
-from pilot0.audit import ack_orphan, audit
-from pilot0.intake import Receipt, ReceiptLog, ingest
+from pilot0.audit import ack_orphan, ack_rejection, audit
+from pilot0.intake import IntakeHalted, Receipt, ReceiptLog, ingest
 from pilot0.rows import to_evidence_input
 
 
@@ -17,11 +17,16 @@ def state(tmp_path):
         log=ReceiptLog(tmp_path / "receipts.jsonl"),
         snapshots=tmp_path / "snapshots.jsonl",
         acks=tmp_path / "orphan-acks.jsonl",
+        rejection_acks=tmp_path / "rejection-acks.jsonl",
     )
 
 
 def _audit(store, state):
-    return audit(store, state["log"], state["snapshots"], state["acks"])
+    return audit(store, state["log"], state["snapshots"], state["acks"], state["rejection_acks"])
+
+
+def _ids(entries):
+    return [e.split()[0] for e in entries]
 
 
 def _snapshot(path, belief_id, state_value, read_at):
@@ -40,7 +45,45 @@ def test_detects_tag_mismatch(store, state):
     store.create("Other claim.", "k.other", to_evidence_input(make_row(claim_key="k.a")))
     result = _audit(store, state)
     assert result.tag_mismatches == ["pilot0-001-row-001"]
+    assert result.incorrect_merges == ["pilot0-001-row-001"]
     assert not result.clean
+
+
+def test_retracted_misplaced_evidence_stays_an_incorrect_merge(store, state):
+    # PR follow-up R2: retraction repairs the belief, not the record. The §11 criterion
+    # (zero incorrect committed merges) stays violated, so the audit stays NOT clean.
+    store.create("Other claim.", "k.other", to_evidence_input(make_row(claim_key="k.a")))
+    [(_, ev)] = store.find_evidence("pilot0-001-row-001")
+    store.retract(ev.id)
+    result = _audit(store, state)
+    assert result.tag_mismatches == []  # operational recovery
+    assert result.incorrect_merges == ["pilot0-001-row-001"]  # historical integrity
+    assert not result.clean
+
+
+def test_misplaced_evidence_recovery_procedure(store, state):
+    # PR follow-up R2: the full documented procedure, with the misplaced row still approved.
+    log = state["log"]
+    row = make_row(claim_key="k.a")
+    store.create("Other claim.", "k.other", to_evidence_input(row))  # an incorrect committed merge
+    with pytest.raises(IntakeHalted) as halted:
+        ingest(store, [row], log)
+    assert halted.value.receipt.outcome == "stopped-readback"
+    assert "lacks tag k.a" in halted.value.receipt.detail
+
+    fix = make_row(intake_id="pilot0-001-row-090", claim_key="k.a", retracts=row.intake_id,
+                   retraction_reason="wrong", artifact_revision="v1", is_new_key=False)
+    receipts = ingest(store, [row, fix], log)
+    assert [r.outcome for r in receipts] == ["retracted", "skipped-already-ingested"]
+    assert "tag-mismatch" in receipts[1].detail
+    assert log.last_run_complete()
+    [other] = store.beliefs_by_key("k.other")
+    assert store.recompute(other)[0].value == "neither"  # the misplaced item no longer counts
+
+    result = _audit(store, state)
+    assert result.tag_mismatches == []
+    assert result.incorrect_merges == [row.intake_id]
+    assert not result.clean  # reviewer context stays refused for this store
 
 
 def test_detects_duplicate_intake_ids(store, state):
@@ -150,23 +193,56 @@ def test_unresolved_rejection_makes_audit_unclean(store, state):
     ingest(store, [make_row(), make_row(intake_id="pilot0-001-row-002", retracts="bad", retraction_reason="obsolete",
                                          artifact_revision="v2", is_new_key=False)], state["log"])
     result = _audit(store, state)
-    assert result.unresolved_rejections == ["pilot0-001-row-002"]
+    assert _ids(result.unresolved_rejections) == ["pilot0-001-row-002"]
     assert not result.clean
 
 
-def test_acknowledged_or_later_accepted_rejection_is_resolved(store, state):
-    bad = make_row(intake_id="pilot0-001-row-002", primary_source="", claim_key="k.b",
-                   canonical_claim="Another claim entirely.")
-    ingest(store, [make_row(), bad], state["log"])
-    from pilot0.audit import ack_rejection
+BAD = dict(intake_id="pilot0-001-row-002", primary_source="", claim_key="k.b", canonical_claim="Another claim entirely.")
 
-    ack_rejection(state["acks"].with_name("rejection-acks.jsonl"), "pilot0-001-row-002")
-    assert audit(store, state["log"], state["snapshots"], state["acks"],
-                 state["acks"].with_name("rejection-acks.jsonl")).clean
-    # A corrected row with the same id that is later accepted also resolves it.
-    fixed = make_row(intake_id="pilot0-001-row-002", claim_key="k.b", canonical_claim="Another claim entirely.")
-    ingest(store, [fixed], state["log"])
+
+def test_acknowledged_or_later_accepted_rejection_is_resolved(store, state):
+    ingest(store, [make_row(), make_row(**BAD)], state["log"])
+    [acked] = ack_rejection(state["rejection_acks"], state["log"], "pilot0-001-row-002", "row withdrawn by owner")
+    assert acked["reason"] == "row withdrawn by owner"
+    assert _audit(store, state).clean
+    # A corrected row with the same id and page that is later accepted also resolves it.
+    ingest(store, [make_row(**{**BAD, "primary_source": "artifact:spec-v1"})], state["log"])
     assert _audit(store, state).unresolved_rejections == []
+
+
+def test_ack_does_not_resolve_a_later_rejection(store, state):
+    # PR follow-up R1: an acknowledgement is bound to one rejection occurrence.
+    ingest(store, [make_row(), make_row(**BAD)], state["log"])
+    ack_rejection(state["rejection_acks"], state["log"], "pilot0-001-row-002", "inspected")
+    assert _audit(store, state).clean
+    ingest(store, [make_row(**BAD)], state["log"])  # resubmitted and rejected again
+    result = _audit(store, state)
+    assert _ids(result.unresolved_rejections) == ["pilot0-001-row-002"]
+    assert not result.clean
+
+
+def test_accepted_page_does_not_conceal_rejected_page_with_same_id(store, state):
+    # PR follow-up R1: two Notion pages with one intake_id are separate obligations.
+    ingest(store, [make_row(**BAD, row_page_id="page-b")], state["log"])
+    ingest(store, [make_row(intake_id="pilot0-001-row-002", row_page_id="page-a")], state["log"])
+    result = _audit(store, state)
+    assert len(result.unresolved_rejections) == 1
+    assert "page-b" in result.unresolved_rejections[0]
+    assert not result.clean
+
+
+def test_ack_requires_reason_and_an_open_rejection(store, state):
+    ingest(store, [make_row(**BAD, row_page_id="page-a"), make_row(**BAD, row_page_id="page-b")], state["log"])
+    path, log = state["rejection_acks"], state["log"]
+    with pytest.raises(ValueError, match="reason"):
+        ack_rejection(path, log, "pilot0-001-row-002", "  ")
+    with pytest.raises(ValueError, match="page"):
+        ack_rejection(path, log, "pilot0-001-row-002", "inspected")  # two open pages: name one
+    with pytest.raises(ValueError, match="no unresolved rejection"):
+        ack_rejection(path, log, "pilot0-001-row-404", "inspected")
+    ack_rejection(path, log, "pilot0-001-row-002", "inspected", row_page_id="page-a")
+    result = _audit(store, state)
+    assert len(result.unresolved_rejections) == 1 and "page-b" in result.unresolved_rejections[0]
 
 
 def test_detects_ambiguous_and_multi_key_beliefs(store, state):

@@ -203,13 +203,23 @@ def cmd_context(args, state: State) -> int:
 def cmd_audit(args, state: State) -> int:
     for evidence_id in args.ack_orphan or []:
         ack_orphan(state.orphan_acks, evidence_id)
-    for intake_id in args.ack_rejected or []:
-        ack_rejection(state.rejection_acks, intake_id)
+    if args.ack_rejected:
+        try:
+            ack_rejection(state.rejection_acks, state.receipts, args.ack_rejected, args.reason or "", args.page)
+        except ValueError as exc:
+            print(f"--ack-rejected: {exc}", file=sys.stderr)
+            return 2
     with _store(args) as store:
         result = audit(store, state.receipts, state.snapshots, state.orphan_acks, state.rejection_acks)
     for name, value in vars(result).items():
         if value:
             print(f"{name}: {value}")
+    if result.incorrect_merges:
+        print(
+            "incorrect committed merges are recorded for this store: the §11 criterion "
+            "'zero incorrect committed claim merges' is violated, and retraction does not undo it. "
+            "Stop and investigate (spec §11); the owner decides whether to restart the run on a fresh store."
+        )
     print("audit: clean" if result.clean else "audit: NOT clean")
     return 0 if result.clean else 1
 
@@ -253,8 +263,11 @@ def _parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("audit", parents=[common], help="integrity audit")
     p.add_argument("--ack-orphan", action="append", metavar="EVIDENCE_ID")
-    p.add_argument("--ack-rejected", action="append", metavar="INTAKE_ID",
-                   help="owner resolved a rejected row outside intake")
+    p.add_argument("--ack-rejected", metavar="INTAKE_ID",
+                   help="owner resolved one rejected row outside intake (needs --reason)")
+    p.add_argument("--reason", help="the owner's resolution reason for --ack-rejected")
+    p.add_argument("--page", metavar="ROW_PAGE_ID",
+                   help="the rejected row's Notion page, when several pages share the intake id")
     p.set_defaults(func=cmd_audit)
     return parser
 

@@ -232,7 +232,8 @@ def _ingest_evidence(store: PilotStore, row: ProposalRow, log: ReceiptLog) -> Re
             details.append("tag-mismatch")
         # PR review F2: a crash between the receipt and read-back leaves an unverified write, so
         # verify again before skipping. Retracted evidence is exempt: retracting a misplaced item
-        # is how the owner clears the halt.
+        # clears the halt (operational recovery). The audit still reports it as an incorrect
+        # merge (PR follow-up R2).
         problem = _readback(store, row, belief.id) if stored.valid else None
         if problem:
             receipt = _with_state(store, _receipt(row, "stopped-readback", problem), belief.id)
@@ -344,11 +345,19 @@ def ingest(
     log: ReceiptLog,
     writeback: Callable[[Receipt], None] | None = None,
 ) -> list[Receipt]:
-    """Ingest approved rows: evidence rows in order, then retractions. Halts on any stopped-* outcome."""
+    """Ingest approved rows. Halts on any stopped-* outcome.
+
+    Order: retractions of evidence already in the store, then evidence rows, then retractions of
+    evidence added by this batch. A corrective retraction of a misplaced item therefore runs
+    before that item's still-approved row, which would otherwise halt first (PR follow-up R2).
+    """
     approved = [r for r in rows if r.approval in ("approved", "corrected")]
     if not approved:
         return []
-    ordered = [r for r in approved if not r.is_retraction] + [r for r in approved if r.is_retraction]
+    retractions = [r for r in approved if r.is_retraction]
+    early = [r for r in retractions if store.find_evidence(r.retracts)]
+    late = [r for r in retractions if r not in early]
+    ordered = early + [r for r in approved if not r.is_retraction] + late
     run_id = uuid.uuid4().hex
     log.run_marker("run-start", run_id)
     receipts: list[Receipt] = []

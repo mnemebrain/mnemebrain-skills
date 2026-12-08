@@ -72,7 +72,8 @@ def test_skip_path_reruns_readback(store, log):
 
 
 def test_skip_of_retracted_evidence_is_not_halted(store, log):
-    # Retracting a misplaced item is how the owner clears a read-back halt.
+    # Retracting a misplaced item clears the read-back halt (operational recovery); the audit
+    # still records the incorrect merge (test_audit::test_misplaced_evidence_recovery_procedure).
     row = make_row(claim_key="k.a")
     store.create("Other claim.", "k.other", to_evidence_input(row))
     [(_, ev)] = store.find_evidence(row.intake_id)

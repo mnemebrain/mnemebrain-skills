@@ -10,7 +10,7 @@ from pathlib import Path
 
 from mnemebrain_core.models import BeliefType
 
-from pilot0.intake import ReceiptLog
+from pilot0.intake import Receipt, ReceiptLog
 from pilot0.metadata import EvidenceMeta
 from pilot0.store import PilotStore
 
@@ -21,7 +21,12 @@ _WRITES = ("created", "revised", "retracted")
 @dataclass
 class AuditResult:
     duplicate_intake_ids: list[str] = field(default_factory=list)
+    # Valid evidence on a belief without its claim_key tag: the belief is still affected.
     tag_mismatches: list[str] = field(default_factory=list)
+    # Every evidence item, valid or retracted, ever committed to a belief without its claim_key
+    # tag. Retraction repairs the belief but never this record: any entry violates the §11
+    # criterion "zero incorrect committed merges" for this store (PR follow-up R2).
+    incorrect_merges: list[str] = field(default_factory=list)
     non_fact_beliefs: list[str] = field(default_factory=list)
     untagged_beliefs: list[str] = field(default_factory=list)
     orphan_evidence: list[str] = field(default_factory=list)
@@ -36,6 +41,7 @@ class AuditResult:
         return not (
             self.duplicate_intake_ids
             or self.tag_mismatches
+            or self.incorrect_merges
             or self.non_fact_beliefs
             or self.untagged_beliefs
             or self.orphan_evidence
@@ -55,12 +61,62 @@ def ack_orphan(path: Path, evidence_id: str) -> None:
         f.write(json.dumps({"evidence_id": evidence_id, "at": datetime.now(timezone.utc).isoformat()}) + "\n")
 
 
-def ack_rejection(path: Path, intake_id: str) -> None:
-    """Record that the owner resolved a rejected row outside intake (PR review F1)."""
+def _occurrence(r: Receipt) -> dict:
+    return {"intake_id": r.intake_id, "row_page_id": r.row_page_id, "rejected_at": r.at}
+
+
+def open_rejections(log: ReceiptLog) -> list[Receipt]:
+    """Rejected rows not yet superseded, one per (intake_id, Notion page) (PR follow-up R1).
+
+    Each row page is its own obligation: an accepted receipt on one page never resolves a
+    rejection on another page that reuses the intake_id. A later accepted receipt on the same
+    page does resolve it (the corrected row went through).
+    """
+    if not log.path.exists():
+        return []
+    latest: dict[tuple[str, str | None], Receipt] = {}
+    for r in log.all():
+        latest[(r.intake_id, r.row_page_id)] = r
+    return [r for r in latest.values() if r.outcome == "rejected-invalid"]
+
+
+def _acked_rejections(path: Path | None) -> list[dict]:
+    if path is None or not Path(path).exists():
+        return []
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+def _is_acked(r: Receipt, acks: list[dict]) -> bool:
+    occurrence = _occurrence(r)
+    return any(all(a.get(k) == v for k, v in occurrence.items()) for a in acks)
+
+
+def ack_rejection(
+    path: Path, log: ReceiptLog, intake_id: str, reason: str, row_page_id: str | None = None
+) -> list[dict]:
+    """Record that the owner resolved one rejected row outside intake (PR review F1, follow-up R1).
+
+    The acknowledgement is bound to the rejected receipt (intake_id, row page, rejection time),
+    so a later rejection of the same row needs a fresh one. Raises ValueError when the reason is
+    empty, nothing is open, or several pages are open and none is named.
+    """
+    if not reason.strip():
+        raise ValueError("a resolution reason is required")
+    acks = _acked_rejections(path)
+    candidates = [r for r in open_rejections(log) if r.intake_id == intake_id and not _is_acked(r, acks)]
+    if row_page_id is not None:
+        candidates = [r for r in candidates if r.row_page_id == row_page_id]
+    if not candidates:
+        raise ValueError(f"no unresolved rejection for {intake_id}")
+    if len(candidates) > 1:
+        pages = ", ".join(str(r.row_page_id) for r in candidates)
+        raise ValueError(f"{intake_id} is rejected on several pages ({pages}): name the page")
+    entry = {**_occurrence(candidates[0]), "reason": reason.strip(), "at": datetime.now(timezone.utc).isoformat()}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"intake_id": intake_id, "at": datetime.now(timezone.utc).isoformat()}) + "\n")
+        f.write(json.dumps(entry) + "\n")
+    return [entry]
 
 
 def _acked(path: Path | None, key: str = "evidence_id") -> set[str]:
@@ -102,11 +158,13 @@ def audit(
     result.multi_key_beliefs = sorted(str(b.id) for b in beliefs if len(set(b.tags)) > 1)
 
     # A row whose latest receipt is rejected-invalid was approved but never applied (e.g. a
-    # needed retraction): it blocks reviewer context until fixed or acknowledged (PR review F1).
-    latest_outcome = {r.intake_id: r.outcome for r in log.all()} if log.path.exists() else {}
-    resolved = _acked(rejection_acks_path, "intake_id")
+    # needed retraction): it blocks reviewer context until fixed or acknowledged (PR review F1),
+    # per row page and per rejection occurrence (PR follow-up R1).
+    rejection_acks = _acked_rejections(rejection_acks_path)
     result.unresolved_rejections = sorted(
-        i for i, outcome in latest_outcome.items() if outcome == "rejected-invalid" and i not in resolved
+        f"{r.intake_id} (page {r.row_page_id or '-'}, rejected {r.at})"
+        for r in open_rejections(log)
+        if not _is_acked(r, rejection_acks)
     )
 
     counts: Counter[str] = Counter()
@@ -123,9 +181,12 @@ def audit(
             counts[meta.intake_id] += 1
             belief_of[meta.intake_id] = str(belief.id)
             if meta.claim_key not in belief.tags:
-                result.tag_mismatches.append(meta.intake_id)
+                result.incorrect_merges.append(meta.intake_id)
+                if ev.valid:
+                    result.tag_mismatches.append(meta.intake_id)
     result.duplicate_intake_ids = sorted(i for i, n in counts.items() if n > 1)
     result.tag_mismatches.sort()
+    result.incorrect_merges.sort()
 
     acked = _acked(orphan_acks_path)
     result.orphan_evidence = [o for o in _orphans(store) if o not in acked]
