@@ -73,6 +73,9 @@ lacks tag …") if its evidence sits on a belief without the row's claim key. Re
    violated. Record the incident on the round's Measurements page. The spec's rule applies:
    evidence integrity failed, so stop and investigate. Whether to restart the affected run on a
    fresh `--db` and `--state-dir` is the owner's decision; the tooling never makes it.
+5. **Preserve the failure.** Keep the failed store, its state directory (receipts, acks,
+   snapshots) and the Measurements pages. A restart is recorded as a separate attempt, never as
+   though the original failure did not happen.
 7. **Read states:** `pilot0 query KEY… --snapshot` (diagnostic output; snapshots feed the decay
    check).
 8. **Reviewer context** for condition C: `pilot0 context --round NNN --reviewer PRODUCER
