@@ -18,6 +18,10 @@ Proves that mnemebrain-lite's belief memory is better than flat key-value agent 
 - **Triggers on:** "why mnemebrain", "prove it", "show me the difference", "what's wrong with a dict", value proposition questions, demo prep
 - **Eval results:** **100% pass rate** with skill vs **79% without**. The skill's primary differentiator is running the proof script for verified computed values (0/3 without-skill runs executed it). **48.4% token savings**. See [evaluation report](mnemebrain-lite-proof-workspace/REPORT.md).
 
+## Experimental: pilot0
+
+[`pilot0/`](pilot0/README.md) is **disposable tooling for the Pilot 0 experiment** (human-mediated, belief-driven multi-agent review), not a skill and not production code. It holds the `pilot0-scribe` skill, which proposes Notion rows for owner approval, and the `pilot0` CLI, which ingests approved rows into a local embedded mnemebrain-lite store and reports truth states and independent source groups. Nothing in it is promoted to production.
+
 ## Structure
 
 ```
