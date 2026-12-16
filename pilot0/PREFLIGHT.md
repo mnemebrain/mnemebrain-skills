@@ -11,6 +11,11 @@ the deployed service). Result on 2026-12-07: **12 passed, 1 xfailed** (90 s).
 `b20be4f`: preflight **12 passed, 1 xfailed** (72 s), identical results and cosines to the table
 below; unit suite (`uv run pytest`) **122 passed**.
 
+**Rerun on mnemebrain-lite 0.2.0a1** (sibling `main` at `111fdb8`; sentence-transformers 5.7.0,
+transformers 5.27.1, torch 2.15.0 on CPU), 2026-12-16: preflight **12 passed, 1 xfailed** (83 s),
+paraphrase and negation cosines unchanged (0.8677, 0.8753); unit suite **122 passed**. 0.2.0a1 adds
+`mnemebrain_core.provider` and leaves the `BeliefMemory` API this tooling uses unchanged.
+
 **Round 1 must not start until the owner has reviewed this record and completed the manual item
 below.** Material preflight problems return to the owner before round 1 (spec §5).
 
